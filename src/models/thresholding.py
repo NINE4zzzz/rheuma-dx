@@ -1,0 +1,89 @@
+"""Cost-sensitive decision thresholds for the 7-class problem.
+
+The decision rule is: a class is a *candidate* when its probability exceeds its
+class threshold; among candidates the most probable class wins.  When no class
+passes its threshold the plain argmax is used, so a threshold of 1.01 recovers
+the default behaviour.  Thresholds are tuned on the validation split only.
+"""
+from __future__ import annotations
+
+import numpy as np
+from sklearn.metrics import confusion_matrix
+
+from src.data.preprocessing import CLASS_ORDER
+
+DEFAULT_THRESHOLD = 1.01
+GRID = [round(x, 2) for x in np.arange(0.05, 0.95, 0.05)] + [DEFAULT_THRESHOLD]
+
+
+def apply_thresholds(
+    proba: np.ndarray, thresholds: dict[str, float], class_names: list[str] | None = None
+) -> np.ndarray:
+    """Return class indices using per-class candidate thresholds."""
+    class_names = class_names or CLASS_ORDER
+    proba = np.asarray(proba)
+    thr = np.array([thresholds.get(c, DEFAULT_THRESHOLD) for c in class_names])
+    mask = proba >= thr
+    has_candidate = mask.any(axis=1)
+    candidate_scores = np.where(mask, proba, -1.0)
+    pred = candidate_scores.argmax(axis=1)
+    pred[~has_candidate] = proba[~has_candidate].argmax(axis=1)
+    return pred
+
+
+def macro_fpr(y_true: np.ndarray, y_pred: np.ndarray, n_classes: int = 7) -> float:
+    """Macro one-vs-rest false-positive rate."""
+    cm = confusion_matrix(y_true, y_pred, labels=list(range(n_classes)))
+    fprs = []
+    for i in range(n_classes):
+        fp = cm[:, i].sum() - cm[i, i]
+        tn = len(y_true) - cm[i, :].sum() - fp
+        fprs.append(fp / (fp + tn) if (fp + tn) else 0.0)
+    return float(np.mean(fprs))
+
+
+def tune_thresholds(
+    y_true: np.ndarray,
+    proba: np.ndarray,
+    class_names: list[str] | None = None,
+    max_fpr: float = 0.20,
+    passes: int = 2,
+) -> dict:
+    """Coordinate-search thresholds that maximise macro-recall under an FPR cap."""
+    class_names = class_names or CLASS_ORDER
+    y_true = np.asarray(y_true)
+    proba = np.asarray(proba)
+    thresholds = {c: DEFAULT_THRESHOLD for c in class_names}
+
+    def score(th: dict[str, float]) -> tuple[float, dict]:
+        pred = apply_thresholds(proba, th, class_names)
+        cm = confusion_matrix(y_true, pred, labels=list(range(len(class_names))))
+        recall = np.diag(cm) / np.clip(cm.sum(axis=1), 1, None)
+        fpr = macro_fpr(y_true, pred, len(class_names))
+        objective = float(recall.mean()) - 5.0 * max(0.0, fpr - max_fpr)
+        return objective, {
+            "macro_recall": float(recall.mean()),
+            "macro_fpr": float(fpr),
+            "per_class_recall": {c: float(recall[i]) for i, c in enumerate(class_names)},
+        }
+
+    best_score, best_metrics = score(thresholds)
+    for _ in range(passes):
+        improved = False
+        for name in class_names:
+            for value in GRID:
+                if value == thresholds[name]:
+                    continue
+                trial = {**thresholds, name: value}
+                trial_score, trial_metrics = score(trial)
+                if trial_score > best_score + 1e-9:
+                    best_score, best_metrics, thresholds = trial_score, trial_metrics, trial
+                    improved = True
+        if not improved:
+            break
+    return {
+        "thresholds": thresholds,
+        "val_metrics": best_metrics,
+        "objective": best_score,
+        "max_fpr_constraint": max_fpr,
+    }
