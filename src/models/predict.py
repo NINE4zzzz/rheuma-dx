@@ -147,7 +147,12 @@ class ModelService:
         shap_matrix: np.ndarray | None,
         row_idx: int,
     ) -> dict:
-        pred_class = self.class_order[pred_idx]
+        # ``pred_idx`` comes from the recall-oriented threshold rule; the
+        # displayed primary diagnosis is always the argmax so the UI never shows
+        # a class with a lower probability than the top-1.
+        argmax_idx = int(np.argmax(proba_row))
+        display_class = self.class_order[argmax_idx]
+        triage_class = self.class_order[pred_idx]
         ranked = np.argsort(proba_row)[::-1]
         top3 = [
             {
@@ -157,11 +162,12 @@ class ModelService:
             }
             for j in ranked[:3]
         ]
-        urgent, reason = urgency_reason(pred_class, proba_row, self.class_order)
+        urgent, reason = urgency_reason(triage_class, proba_row, self.class_order)
         result = {
-            "predicted_class": pred_class,
-            "predicted_disease": CLASS_DISPLAY[pred_class],
-            "probability": round(float(proba_row[pred_idx]), 4),
+            "predicted_class": display_class,
+            "predicted_disease": CLASS_DISPLAY[display_class],
+            "probability": round(float(proba_row[argmax_idx]), 4),
+            "triage_class": triage_class,
             "top3": top3,
             "urgent": urgent,
             "urgent_reason": reason,
@@ -169,7 +175,7 @@ class ModelService:
         }
         if shap_matrix is not None:
             result["shap_top_features"] = self._top_contributions(
-                shap_matrix[row_idx, :, pred_idx], feature_row
+                shap_matrix[row_idx, :, argmax_idx], feature_row
             )
         return result
 

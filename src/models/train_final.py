@@ -1,4 +1,4 @@
-"""Final model: LightGBM with native missing handling, calibration, tuned
+"""Final model: XGBoost with native missing handling, calibration, tuned
 thresholds, SHAP explanations, fairness audit and deployment artefacts.
 
 Usage::
@@ -19,7 +19,6 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 import joblib
-import lightgbm as lgb
 import matplotlib
 
 matplotlib.use("Agg")
@@ -28,6 +27,7 @@ import numpy as np
 import pandas as pd
 import shap
 import sklearn
+import xgboost
 from scipy.optimize import minimize_scalar
 from sklearn.metrics import (
     log_loss,
@@ -35,6 +35,7 @@ from sklearn.metrics import (
     roc_curve,
 )
 from sklearn.preprocessing import label_binarize
+from xgboost import XGBClassifier
 
 from src.data.preprocessing import (
     CLASS_DISPLAY,
@@ -69,16 +70,13 @@ from src.utils.seeds import set_seed
 logger = get_logger(__name__)
 MODEL_VERSION = "1.0.0"
 DEFAULT_PARAMS = {
-    "n_estimators": 400,
+    "n_estimators": 500,
     "learning_rate": 0.05,
-    "num_leaves": 31,
-    "min_child_samples": 20,
+    "max_depth": 6,
+    "min_child_weight": 1,
     "subsample": 0.9,
-    "subsample_freq": 1,
     "colsample_bytree": 0.8,
-    "reg_alpha": 0.1,
     "reg_lambda": 1.0,
-    "class_weight": "balanced",
 }
 
 
@@ -305,13 +303,19 @@ def main() -> None:
     params = DEFAULT_PARAMS
     if (ARTIFACTS_DIR / "best_params.json").exists():
         stored = load_json(ARTIFACTS_DIR / "best_params.json")
-        if "lightgbm" in stored:
-            params = {**DEFAULT_PARAMS, **stored["lightgbm"]}
-            logger.info("Using tuned LightGBM parameters: %s", params)
+        if "xgboost" in stored:
+            params = {**DEFAULT_PARAMS, **stored["xgboost"]}
+            logger.info("Using tuned XGBoost parameters: %s", params)
 
-    model = lgb.LGBMClassifier(random_state=42, n_jobs=-1, verbose=-1, **params)
+    model = XGBClassifier(
+        random_state=42,
+        n_jobs=-1,
+        tree_method="hist",
+        eval_metric="mlogloss",
+        **params,
+    )
     model.fit(X_train, y_train)
-    logger.info("Final LightGBM fitted on %d rows", len(X_train))
+    logger.info("Final XGBoost fitted on %d rows", len(X_train))
 
     proba_val_raw = model.predict_proba(X_val)
     temperature = fit_temperature(proba_val_raw, y_val)
@@ -319,7 +323,7 @@ def main() -> None:
     logger.info("Fitted temperature T=%.3f", temperature)
 
     val_argmax = compute_metrics(y_val, proba_val.argmax(axis=1), proba_val)
-    tuning = tune_thresholds(y_val, proba_val, max_fpr=0.20)
+    tuning = tune_thresholds(y_val, proba_val, max_fpr=0.20, min_recall_floor=0.70)
     thresholds = tuning["thresholds"]
     pred_val = apply_thresholds(proba_val, thresholds)
     val_tuned = compute_metrics(y_val, pred_val, proba_val)
@@ -391,7 +395,7 @@ def main() -> None:
         "trained_at": datetime.now(timezone.utc).isoformat(),
         "dataset_sha256": sha256_file(RAW_EXCEL),
         "random_seed": 42,
-        "algorithm": "LightGBM (LGBMClassifier)",
+        "algorithm": "XGBoost (XGBClassifier)",
         "hyperparameters": params,
         "temperature": temperature,
         "feature_names": MODEL_FEATURES,
@@ -400,7 +404,7 @@ def main() -> None:
         "n_test": int(len(X_test)),
         "library_versions": {
             "python": platform.python_version(),
-            "lightgbm": lgb.__version__,
+            "xgboost": xgboost.__version__,
             "scikit-learn": sklearn.__version__,
             "pandas": pd.__version__,
             "numpy": np.__version__,
@@ -450,7 +454,7 @@ def main() -> None:
     }
 
     final_payload = {
-        "model": "LightGBM",
+        "model": "XGBoost",
         "params": params,
         "temperature": temperature,
         "thresholds": thresholds,

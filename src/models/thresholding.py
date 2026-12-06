@@ -48,8 +48,14 @@ def tune_thresholds(
     class_names: list[str] | None = None,
     max_fpr: float = 0.20,
     passes: int = 2,
+    min_recall_floor: float | None = None,
+    floor_weight: float = 1.0,
 ) -> dict:
-    """Coordinate-search thresholds that maximise macro-recall under an FPR cap."""
+    """Coordinate-search thresholds that maximise macro-recall under an FPR cap.
+
+    When ``min_recall_floor`` is set, classes below the floor are penalised, which
+    trades a little mean recall for a fairer worst-class recall.
+    """
     class_names = class_names or CLASS_ORDER
     y_true = np.asarray(y_true)
     proba = np.asarray(proba)
@@ -61,8 +67,11 @@ def tune_thresholds(
         recall = np.diag(cm) / np.clip(cm.sum(axis=1), 1, None)
         fpr = macro_fpr(y_true, pred, len(class_names))
         objective = float(recall.mean()) - 5.0 * max(0.0, fpr - max_fpr)
+        if min_recall_floor is not None:
+            objective -= floor_weight * float(np.sum(np.maximum(0.0, min_recall_floor - recall)))
         return objective, {
             "macro_recall": float(recall.mean()),
+            "min_class_recall": float(recall.min()),
             "macro_fpr": float(fpr),
             "per_class_recall": {c: float(recall[i]) for i, c in enumerate(class_names)},
         }

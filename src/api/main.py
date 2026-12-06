@@ -33,6 +33,8 @@ async def lifespan(app: FastAPI):
     """Warm the model at startup; the service stays up in a degraded state on failure."""
     try:
         service = deps.get_model_service()
+        warm_frame = pd.DataFrame([{name: 0.0 for name in service.feature_names}])
+        service.predict_frame(warm_frame, explain=True)  # builds the SHAP explainer
         metrics.MODEL_LOADED.set(1)
         app.state.model_version = service.metadata.get("version")
     except Exception as exc:  # noqa: BLE001

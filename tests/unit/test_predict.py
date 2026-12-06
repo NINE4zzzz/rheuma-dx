@@ -13,6 +13,7 @@ def test_predict_patient_returns_ranked_diagnosis(toy_model_service: ModelServic
     assert len(result["top3"]) == 3
     probs = [item["probability"] for item in result["top3"]]
     assert probs == sorted(probs, reverse=True)
+    assert result["predicted_class"] == result["top3"][0]["class_id"]
     assert result["shap_top_features"]
     assert result["model_version"] == "test-0.1"
     top_ids = [item["class_id"] for item in result["top3"]]

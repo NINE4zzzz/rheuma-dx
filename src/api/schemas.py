@@ -73,6 +73,7 @@ class PredictionResponse(BaseModel):
     predicted_class: str
     predicted_disease: str
     probability: float
+    triage_class: str
     top3: list[RankedDiagnosis]
     urgent: bool
     urgent_reason: str
