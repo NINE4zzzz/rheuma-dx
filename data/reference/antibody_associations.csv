@@ -1,0 +1,13 @@
+antibody,associated_disease,reference_range,clinical_note,source
+ANA,Systemic Lupus Erythematosus,"Negative: <1:40; Positive: >=1:80","Sensitive but not specific; high titres support connective-tissue disease.","Curated clinical reference (MedlinePlus / ACR)"
+Anti-dsDNA,Systemic Lupus Erythematosus,"Negative: <30 IU/mL","Highly specific for SLE; correlates with disease activity and nephritis.","Curated clinical reference (MedlinePlus / ACR)"
+Anti-Sm,Systemic Lupus Erythematosus,"Negative: <20 U/mL","Low sensitivity, high specificity for SLE.","Curated clinical reference (MedlinePlus / ACR)"
+Anti-Ro,Sjögren Syndrome,"Negative: <7 U/mL","Frequent in Sjögren syndrome and SLE; associated with photosensitivity.","Curated clinical reference (MedlinePlus / ACR)"
+Anti-La,Sjögren Syndrome,"Negative: <7 U/mL","Often co-occurs with anti-Ro in Sjögren syndrome.","Curated clinical reference (MedlinePlus / ACR)"
+Anti-CCP,Rheumatoid Arthritis,"Negative: <17 U/mL","High specificity for rheumatoid arthritis; prognostic for erosive disease.","Curated clinical reference (MedlinePlus / ACR)"
+RF,Rheumatoid Arthritis,"Negative: <14 IU/mL","Sensitive but not specific; also positive in Sjögren and chronic infections.","Curated clinical reference (MedlinePlus / ACR)"
+HLA-B27,Ankylosing Spondylitis,"Positive / Negative","Present in the majority of ankylosing-spondylitis patients; also in reactive arthritis.","Curated clinical reference (MedlinePlus / ACR)"
+CRP,Systemic inflammation,"Normal: <5 mg/L","Acute-phase reactant; rises with active inflammation.","Curated clinical reference (MedlinePlus / ACR)"
+ESR,Systemic inflammation,"Male: 0-15 mm/h; Female: 0-20 mm/h","Non-specific acute-phase marker; influenced by age and anaemia.","Curated clinical reference (MedlinePlus / ACR)"
+C3,Complement consumption,"Normal: 90-180 mg/dL","Low values suggest active complement consumption (e.g. SLE flare).","Curated clinical reference (MedlinePlus / ACR)"
+C4,Complement consumption,"Normal: 10-40 mg/dL","Low values suggest immune-complex disease activity.","Curated clinical reference (MedlinePlus / ACR)"
