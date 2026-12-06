@@ -25,7 +25,7 @@
 | 4.2 | Kafka: инфраструктура, producer (retries, async), consumer (group.id, атомарность offset, дедуп) | `src/streaming/*`, `deployment/docker-compose.yml`, `scripts/smoke_test.sh` | ✅ | Kafka KRaft поднята, топики созданы; прогон 50 событий: 50 уникальных `event_id` в `predictions`, lag 0, значения в Redis; DLQ-обработка реализована |
 | 5.1 | FastAPI с валидацией, тестами, OpenAPI, метриками | `src/api/*`, `tests/integration/test_api.py` | ✅ | `/predict`, `/predict/batch`, `/health`, `/model/info`, `/features/{id}`, `/metrics`; smoke test пройден; 14 мс |
 | 5.2 | Docker + Compose для всего проекта, healthchecks | `deployment/Dockerfile.api`, `deployment/Dockerfile.etl`, `deployment/docker-compose.yml` | ✅ | postgres/redis/kafka/api/etl/producer/consumer/prometheus, healthchecks, volumes |
-| 6.1 | Unit + integration тесты, покрытие > 60% | `tests/`, `artifacts/coverage/` | ✅ | **79.4%**, 60+ тестов, интеграционные с реальными Postgres/Redis |
+| 6.1 | Unit + integration тесты, покрытие > 60% | `tests/`, `artifacts/coverage/` | ✅ | **79.4%**, 99 тестов, интеграционные с реальными Postgres/Redis |
 | 6.2 | README, .gitignore, документация, разные коммиты | `README.md`, `.gitignore`, `docs/`, git history | ✅ | conventional commits по фазам |
 
 ## Артефакты сдачи

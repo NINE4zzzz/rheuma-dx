@@ -157,7 +157,7 @@ curl -X POST http://127.0.0.1:8000/predict \
 .venv\Scripts\python.exe -m pytest --cov=src --cov-report=html:artifacts/coverage
 ```
 
-Покрытие: **79%** (порог 60%). Интеграционные тесты с реальными Postgres/Redis:
+Покрытие: **79%** (порог 60%), 99 тестов. Интеграционные тесты с реальными Postgres/Redis:
 
 ```powershell
 $env:RUN_INTEGRATION='1'; .venv\Scripts\python.exe -m pytest tests/integration/test_feature_store_db.py
