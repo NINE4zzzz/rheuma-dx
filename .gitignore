@@ -1,0 +1,42 @@
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.ipynb_checkpoints/
+
+# Data: the source dataset is not redistributed
+data/raw/*
+!data/raw/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
+data/samples/*
+!data/samples/.gitkeep
+
+# Secrets / local env
+.env
+
+# Large or regenerated artifacts
+artifacts/*.joblib
+artifacts/shap/*
+artifacts/figures/*
+artifacts/coverage/*
+!artifacts/shap/.gitkeep
+!artifacts/figures/.gitkeep
+!artifacts/coverage/.gitkeep
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Logs
+*.log
+logs/
