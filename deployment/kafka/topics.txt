@@ -1,0 +1,5 @@
+# Kafka topics for rheuma-dx (single-node KRaft, 3 partitions by default)
+lab.results.raw       3  # lab-result feature events produced from Postgres
+lab.results.features  3  # reserved for the intermediate feature stage
+predictions           3  # optional downstream sink of prediction events
+lab.results.dlq       1  # poison messages after 3 failed attempts

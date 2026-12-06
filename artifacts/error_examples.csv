@@ -1,0 +1,15 @@
+patient_id,age,gender,disease,true_class,predicted_class,confidence,urgent
+P008940,58.0,Female,control,control,sjogren_syndrome,0.65711224,True
+P009125,43.0,Female,control,control,sjogren_syndrome,0.8051781,True
+P007140,49.0,Female,sjogren_syndrome,sjogren_syndrome,control,0.60999006,False
+P005026,79.0,Male,ankylosing_spondylitis,ankylosing_spondylitis,psoriatic_arthritis,0.59753114,True
+P004527,26.0,Male,ankylosing_spondylitis,ankylosing_spondylitis,psoriatic_arthritis,0.6368617,True
+P001392,59.0,Male,rheumatoid_arthritis,rheumatoid_arthritis,ankylosing_spondylitis,0.4016174,False
+P011465,32.0,Male,psoriatic_arthritis,psoriatic_arthritis,ankylosing_spondylitis,0.5852324,True
+P007743,42.0,Female,systemic_lupus_erythematosus,systemic_lupus_erythematosus,sjogren_syndrome,0.7966838,True
+P002185,26.0,Male,rheumatoid_arthritis,rheumatoid_arthritis,reactive_arthritis,0.8860206,False
+P003162,42.0,Male,reactive_arthritis,reactive_arthritis,ankylosing_spondylitis,0.869434,True
+P011405,28.0,Female,psoriatic_arthritis,psoriatic_arthritis,ankylosing_spondylitis,0.5240647,False
+P006296,76.0,Female,sjogren_syndrome,sjogren_syndrome,control,0.64227414,False
+P003342,58.0,Male,reactive_arthritis,reactive_arthritis,ankylosing_spondylitis,0.7279383,True
+P007921,71.0,Female,systemic_lupus_erythematosus,systemic_lupus_erythematosus,sjogren_syndrome,0.85461336,True

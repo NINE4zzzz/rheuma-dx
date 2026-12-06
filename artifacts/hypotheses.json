@@ -1,0 +1,150 @@
+{
+  "n_folds": 10,
+  "split": "train",
+  "hypotheses": {
+    "H1": {
+      "statement": "Adding autoantibodies to the base panel improves macro-F1 by >= 5 p.p.",
+      "metric": "macro_f1",
+      "baseline_mean": 0.7709,
+      "variant_mean": 0.8327,
+      "mean_diff": 0.0618,
+      "min_effect": 0.05,
+      "p_value": 0.000977,
+      "alpha": 0.05,
+      "n_folds": 10,
+      "criterion_met": true,
+      "conclusion": "not_rejected",
+      "fold_scores": {
+        "baseline": [
+          0.7933,
+          0.7612,
+          0.7553,
+          0.8045,
+          0.7896,
+          0.7638,
+          0.7652,
+          0.7654,
+          0.7427,
+          0.7679
+        ],
+        "variant": [
+          0.8605,
+          0.8363,
+          0.8401,
+          0.8692,
+          0.8246,
+          0.8233,
+          0.8212,
+          0.8163,
+          0.8153,
+          0.8197
+        ]
+      }
+    },
+    "H2": {
+      "statement": "LightGBM with native missing handling beats median-imputed LogReg on macro-recall by >= 5 p.p.",
+      "metric": "macro_recall",
+      "baseline_mean": 0.8133,
+      "variant_mean": 0.8222,
+      "mean_diff": 0.0089,
+      "min_effect": 0.05,
+      "p_value": 0.080078,
+      "alpha": 0.05,
+      "n_folds": 10,
+      "criterion_met": false,
+      "conclusion": "rejected",
+      "fold_scores": {
+        "baseline": [
+          0.8476,
+          0.8221,
+          0.794,
+          0.8103,
+          0.817,
+          0.8208,
+          0.7992,
+          0.7969,
+          0.8343,
+          0.7912
+        ],
+        "variant": [
+          0.8525,
+          0.8235,
+          0.8331,
+          0.8606,
+          0.8174,
+          0.8116,
+          0.8107,
+          0.8014,
+          0.8023,
+          0.8094
+        ]
+      }
+    },
+    "H3": {
+      "statement": "Class weighting improves minority recall by >= 10 p.p. while macro-FPR stays < 0.20.",
+      "metric": "minority_recall",
+      "baseline_mean": 0.8276,
+      "variant_mean": 0.8685,
+      "mean_diff": 0.0409,
+      "min_effect": 0.1,
+      "p_value": 0.000977,
+      "alpha": 0.05,
+      "n_folds": 10,
+      "criterion_met": false,
+      "conclusion": "rejected",
+      "fold_scores": {
+        "baseline": [
+          0.8596,
+          0.8199,
+          0.8423,
+          0.882,
+          0.8396,
+          0.8054,
+          0.8166,
+          0.7926,
+          0.7821,
+          0.8361
+        ],
+        "variant": [
+          0.8966,
+          0.8741,
+          0.8501,
+          0.9032,
+          0.8948,
+          0.8729,
+          0.8465,
+          0.8191,
+          0.8496,
+          0.8785
+        ]
+      },
+      "weighted_macro_fpr_mean": 0.0278,
+      "fpr_constraint": 0.2,
+      "fpr_constraint_met": true
+    },
+    "H4": {
+      "statement": "ANA x anti-dsDNA separates SLE better than either marker alone (AUC gain >= 0.01).",
+      "metric": "roc_auc_sle",
+      "n_complete_cases": 3567,
+      "auc_ana": 0.71,
+      "auc_anti_dsdna": 0.7498,
+      "auc_interaction": 0.8518,
+      "best_single_auc": 0.7498,
+      "mean_diff": 0.102,
+      "min_effect": 0.01,
+      "criterion_met": true,
+      "conclusion": "not_rejected"
+    }
+  },
+  "summary": {
+    "not_rejected": [
+      "H1",
+      "H4"
+    ],
+    "rejected": [
+      "H2",
+      "H3"
+    ],
+    "requirement_at_least_one_not_rejected": true
+  }
+}

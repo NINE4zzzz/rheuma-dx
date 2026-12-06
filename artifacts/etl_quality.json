@@ -1,0 +1,28 @@
+{
+  "checks": {
+    "features_row_count_matches": true,
+    "cleaned_row_count_matches": true,
+    "all_splits_present": true,
+    "class_count_is_7": true
+  },
+  "snapshot_ts": "2024-12-31T00:00:00Z",
+  "row_counts": {
+    "raw": 12085,
+    "cleaned": 12085,
+    "features": 12085,
+    "enriched": 12,
+    "fs_current": 12085,
+    "fs_history": 12085
+  },
+  "split_counts": {
+    "test": 1813,
+    "train": 8459,
+    "val": 1813
+  },
+  "null_rates": {
+    "crp": 0.2,
+    "anti_dsdna": 0.39,
+    "anti_sm": 0.43
+  },
+  "status": "PASS"
+}
