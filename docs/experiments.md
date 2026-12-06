@@ -88,13 +88,43 @@ Baseline LogReg: val macro-F1 0.7915, recall 0.8147, FPR 0.0332; test macro-F1 0
 
 ---
 
-## 6. Воспроизведение
+## 6. Улучшения v1.1 (развёрнутая версия)
+
+После первичной сдачи был проведён пакет улучшений по протоколу «выбор на validation, тест один раз»: сравнение вариантов модели, жёсткий floor-штраф, conformal-наборы, bootstrap-CI, top-3 recall, decision curve analysis и equalized-odds постобработка. Скрипт: `src/models/improve_final.py`, результаты: `artifacts/improvements.json`.
+
+### 6.1 Варианты модели (validation, пороги с floor 0.75)
+
+| Вариант | Macro-F1 | Macro-recall | Min class recall | AS recall | FPR |
+|---|---|---|---|---|---|
+| base (выбран) | 0.8339 | 0.8438 | **0.7680** | 0.7680 | 0.0274 |
+| weights AS×2, ReA×1.5 | 0.8260 | 0.8360 | 0.7635 | 0.7774 | 0.0291 |
+| interactions | 0.8441 | 0.8503 | 0.7555 | 0.7555 | 0.0253 |
+| weights + interactions | 0.8473 | 0.8473 | 0.7307 | **0.7837** | 0.0277 |
+
+Правило выбора: среди вариантов с macro-recall ≥ 0.80 и FPR < 0.20 максимизировать `min_class_recall + 0.5·macro_recall`. Победил `base`: варианты с весами поднимали recall АС, но ухудшали худший класс в целом. Это иллюстрирует компромисс между средней и хвостовой производительностью.
+
+### 6.2 Conformal и top-3
+
+Split-conformal (LAC, α = 0.10, q = 0.617) на тесте: покрытие **0.8958**, средний размер набора **1.09**, медиана 1. Top-3 recall = **0.9997** (РА 0.9977, остальные 1.000). Истинный диагноз практически всегда входит в три гипотезы, хотя top-1 recall для АС лишь 0.696.
+
+### 6.3 Fairness-постобработка
+
+Grid-search порогов АС по полу на validation (при ограничении падения macro-recall ≤ 1 п.п.): приняты 0.35 для мужчин и 0.45 для женщин; max EO на validation 0.080 → 0.044. На тесте max EO по полу снизился с 0.178 до **0.111** (macro 0.060). Bootstrap 95% CI для max EO: [0.078; 0.309] по полу и [0.122; 0.342] по возрасту — точечные оценки нестабильны из-за малых подгрупп.
+
+### 6.4 Итоговые метрики v1.1 (test)
+
+Macro-recall 0.8436, macro-F1 0.8379, macro-FPR 0.0267, ROC-AUC 0.9884, PR-AUC 0.9414, p95 10.1 мс.
+
+---
+
+## 7. Воспроизведение
 
 ```powershell
 $env:PYTHONPATH='.'
 .venv\Scripts\python.exe -m src.models.train_baseline
 .venv\Scripts\python.exe -m src.models.train_experiments   # ~15 мин
 .venv\Scripts\python.exe -m src.models.train_final
+.venv\Scripts\python.exe -m src.models.improve_final       # v1.1
 .venv\Scripts\python.exe -m src.models.hypotheses          # ~3 мин
 ```
 

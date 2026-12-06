@@ -42,7 +42,7 @@ Baseline — логистическая регрессия с медианной
 
 ### 6:00–6:40 — Инженерия [слайд 13]
 
-Инженерная часть: feature store с point-in-time историей, Kafka с идемпотентностью и DLQ, FastAPI с Pydantic-валидацией, request-id и degraded-режимом, Docker Compose со всеми сервисами и healthcheck. 99 тестов, покрытие 79 процентов, интеграционные тесты с реальными Postgres и Redis. Вся история в conventional commits.
+Инженерная часть: feature store с point-in-time историей, Kafka с идемпотентностью и DLQ, FastAPI с Pydantic-валидацией, request-id и degraded-режимом, Docker Compose со всеми сервисами и healthcheck. 107 тестов, покрытие 75 процентов, интеграционные тесты с реальными Postgres и Redis. Вся история в conventional commits.
 
 ### 6:40–7:00 — Вывод [слайды 14–15]
 
