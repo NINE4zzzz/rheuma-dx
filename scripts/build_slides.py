@@ -25,7 +25,7 @@ from reportlab.lib.units import cm
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.platypus import Image as PdfImage
-from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer
+from reportlab.platypus import PageBreak, Paragraph, SimpleDocTemplate, Spacer
 
 ROOT = Path(__file__).resolve().parents[1]
 DOCS = ROOT / "docs"
@@ -143,20 +143,20 @@ def build_pdf(slides: list[dict]) -> None:
     page = landscape((13.333 * cm * 2.83 / 2.83, 7.5 * cm * 2.83 / 2.83))  # 16:9-ish landscape
     page = (13.333 * 72, 7.5 * 72)
     title_style = ParagraphStyle(
-        "SlideTitle", fontName="DejaVuSans-Bold", fontSize=22, leading=26,
-        textColor=colors.white, backColor=colors.HexColor("#1f4e79"), borderPadding=8,
-        spaceAfter=12,
+        "SlideTitle", fontName="DejaVuSans-Bold", fontSize=18, leading=22,
+        textColor=colors.white, backColor=colors.HexColor("#1f4e79"), borderPadding=6,
+        spaceAfter=8,
     )
     bullet_style = ParagraphStyle(
-        "SlideBullet", fontName="DejaVuSans", fontSize=12.5, leading=17, leftIndent=10,
-        bulletIndent=0, spaceAfter=6, textColor=colors.HexColor("#333333"),
+        "SlideBullet", fontName="DejaVuSans", fontSize=10.2, leading=13.2, leftIndent=8,
+        bulletIndent=0, spaceAfter=3.5, textColor=colors.HexColor("#333333"),
     )
     doc = SimpleDocTemplate(
         str(PDF_TARGET), pagesize=page, leftMargin=1.2 * cm, rightMargin=1.2 * cm,
         topMargin=1.0 * cm, bottomMargin=1.0 * cm,
     )
     story = []
-    for slide in slides:
+    for index, slide in enumerate(slides):
         story.append(Paragraph(clean(slide["title"]), title_style))
         for bullet in slide["bullets"]:
             story.append(Paragraph("• " + clean(bullet), bullet_style))
@@ -168,13 +168,15 @@ def build_pdf(slides: list[dict]) -> None:
                 iw, ih = ImageReader(str(image_path)).getSize()
                 width = min(page[0] - 3 * cm, iw * 72 / 96)
                 height = width * ih / iw
-                max_height = page[1] - 5.5 * cm
+                # Leave room for the title and wrapped bullets: slides must fit on one page.
+                max_height = min(page[1] - 5.5 * cm, 240)
                 if height > max_height:
                     height = max_height
                     width = height * iw / ih
-                story.append(Spacer(1, 6))
+                story.append(Spacer(1, 4))
                 story.append(PdfImage(str(image_path), width=width, height=height))
-        story.append(Spacer(1, 20))
+        if index < len(slides) - 1:
+            story.append(PageBreak())
     doc.build(story)
     print(f"Saved {PDF_TARGET} ({len(slides)} slides)")
 

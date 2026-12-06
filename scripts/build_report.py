@@ -22,8 +22,6 @@ from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.platypus import (
     Image,
-    ListFlowable,
-    ListItem,
     PageBreak,
     Paragraph,
     Preformatted,
@@ -53,7 +51,7 @@ MUTED = colors.HexColor("#555555")
 
 def styles() -> dict[str, ParagraphStyle]:
     base = getSampleStyleSheet()
-    common = {"fontName": "DejaVuSans", "wordWrap": "CJK"}
+    common = {"wordWrap": "CJK"}
     return {
         "title": ParagraphStyle(
             "TitleX", parent=base["Title"], fontName="DejaVuSans-Bold", fontSize=20, leading=25,
@@ -214,32 +212,26 @@ def build_flowables(markdown_text: str, base_dir: Path, style_map: dict) -> list
 
         if re.match(r"^[-*] ", stripped) or re.match(r"^\d+\.\s", stripped):
             ordered = bool(re.match(r"^\d+\.\s", stripped))
-            items = []
+            items: list[str] = []
             while i < len(lines):
                 current = lines[i].strip()
                 if re.match(r"^[-*] ", current):
-                    items.append(ListItem(Paragraph(inline(current[2:]), style_map["bullet"]), leftIndent=12))
+                    items.append(current[2:])
                 elif re.match(r"^\d+\.\s", current):
-                    items.append(ListItem(Paragraph(inline(re.sub(r"^\d+\.\s", "", current)), style_map["bullet"]), leftIndent=12))
-                elif current and not current.startswith("#") and not current.startswith("|") and items:
-                    # continuation line of the previous bullet
-                    prev = items[-1]._flowables[0]
-                    items[-1] = ListItem(
-                        Paragraph(prev.text + " " + inline(current), style_map["bullet"]), leftIndent=12
-                    )
+                    items.append(re.sub(r"^\d+\.\s", "", current))
+                elif current and items and not current.startswith(("#", "|", "![", ">", "```")):
+                    items[-1] += " " + current
                 else:
                     break
                 i += 1
-            flowables.append(
-                ListFlowable(
-                    items,
-                    bulletType="1" if ordered else "bullet",
-                    start=1,
-                    leftIndent=14,
-                    bulletFontName="DejaVuSans",
-                    bulletFontSize=8,
+            for number, item in enumerate(items, start=1):
+                flowables.append(
+                    Paragraph(
+                        inline(item),
+                        style_map["bullet"],
+                        bulletText=f"{number}." if ordered else "•",
+                    )
                 )
-            )
             flowables.append(Spacer(1, 4))
             continue
 
