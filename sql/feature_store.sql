@@ -48,6 +48,13 @@ CREATE OR REPLACE FUNCTION fs.upsert_features(
 ) RETURNS void
 LANGUAGE plpgsql AS $$
 BEGIN
+    -- Idempotency: a replayed event must not mutate the current feature row.
+    IF p_event_id IS NOT NULL AND EXISTS (
+        SELECT 1 FROM fs.patient_features_history WHERE event_id = p_event_id
+    ) THEN
+        RETURN;
+    END IF;
+
     INSERT INTO fs.patient_features_history (entity_id, payload, feature_timestamp, event_id)
     VALUES (p_entity_id, p_features, p_timestamp, p_event_id)
     ON CONFLICT (event_id) DO NOTHING;
