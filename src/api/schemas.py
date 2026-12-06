@@ -74,6 +74,8 @@ class PredictionResponse(BaseModel):
     predicted_disease: str
     probability: float
     triage_class: str
+    prediction_set: list[str] = []
+    conformal_alpha: float | None = None
     top3: list[RankedDiagnosis]
     urgent: bool
     urgent_reason: str

@@ -44,8 +44,10 @@ def test_missing_artefact_raises(tmp_path) -> None:
 
 
 def test_raw_patient_to_frame_missing_optional_labs(toy_patient) -> None:
+    from src.data.preprocessing import MODEL_FEATURES
+
     frame = raw_patient_to_frame({"age": 30, "gender": "Male"})
-    assert list(frame.columns) == MODEL_FEATURES
+    assert set(MODEL_FEATURES).issubset(frame.columns)
     assert frame["esr"].isna().all()
     assert frame["gender_male"].iloc[0] == 1.0
     assert frame["n_missing"].iloc[0] > 0

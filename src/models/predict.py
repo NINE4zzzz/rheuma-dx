@@ -27,10 +27,16 @@ from src.data.preprocessing import (
     BINARY_RAW,
     CLASS_DISPLAY,
     CLASS_ORDER,
+    EXTENDED_FEATURES,
     MODEL_FEATURES,
     add_derived_features,
+    add_interaction_features,
 )
-from src.models.thresholding import DEFAULT_THRESHOLD, apply_thresholds
+from src.models.thresholding import (
+    DEFAULT_THRESHOLD,
+    apply_group_thresholds,
+    apply_thresholds,
+)
 from src.utils.io import MODEL_PATH
 from src.utils.logging import get_logger
 
@@ -62,7 +68,8 @@ def raw_patient_to_frame(patient: dict[str, Any]) -> pd.DataFrame:
     df = pd.DataFrame([row])
     df["age_group"] = pd.cut(df["age"], bins=[-1, 39, 64, 200], labels=[0, 1, 2]).astype(float)
     df = add_derived_features(df)
-    return df.reindex(columns=MODEL_FEATURES)
+    df = add_interaction_features(df)
+    return df.reindex(columns=EXTENDED_FEATURES)
 
 
 def urgency_reason(
@@ -100,6 +107,8 @@ class ModelService:
             "thresholds", {c: DEFAULT_THRESHOLD for c in self.class_order}
         )
         self.temperature = float(self.bundle.get("temperature", 1.0) or 1.0)
+        self.group_thresholds: dict = self.bundle.get("group_thresholds") or {}
+        self.conformal: dict = self.bundle.get("conformal") or {}
         self.metadata: dict = self.bundle.get("metadata", {})
         self._explainer = None
         self._verify_integrity(expected_hash)
@@ -126,7 +135,16 @@ class ModelService:
         X = X.reindex(columns=self.feature_names)
         proba = np.asarray(self.model.predict_proba(X))
         proba = self._temperature_scale(proba)
-        pred_idx = apply_thresholds(proba, self.thresholds, self.class_order)
+        if self.group_thresholds:
+            group_values = [
+                "Male" if value == 1.0 else "Female"
+                for value in X["gender_male"].fillna(-1).tolist()
+            ]
+            pred_idx = apply_group_thresholds(
+                proba, self.thresholds, self.group_thresholds, group_values, self.class_order
+            )
+        else:
+            pred_idx = apply_thresholds(proba, self.thresholds, self.class_order)
         shap_matrix = self._shap_matrix(X) if explain else None
         results = []
         for i in range(len(X)):
@@ -173,6 +191,17 @@ class ModelService:
             "urgent_reason": reason,
             "model_version": str(self.metadata.get("version", "unknown")),
         }
+        if self.conformal:
+            q = float(self.conformal.get("q", 1.0))
+            prediction_set = [
+                self.class_order[j]
+                for j in range(len(self.class_order))
+                if proba_row[j] >= 1.0 - q
+            ]
+            if not prediction_set:
+                prediction_set = [display_class]
+            result["prediction_set"] = prediction_set
+            result["conformal_alpha"] = self.conformal.get("alpha")
         if shap_matrix is not None:
             result["shap_top_features"] = self._top_contributions(
                 shap_matrix[row_idx, :, argmax_idx], feature_row

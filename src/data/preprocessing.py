@@ -132,6 +132,19 @@ NUMERIC_FEATURES = [
 BINARY_FEATURES = ["gender_male", "hla_b27", "ana", "anti_ro", "anti_la", "anti_dsdna", "anti_sm"]
 MODEL_FEATURES = NUMERIC_FEATURES + BINARY_FEATURES + ["age_group"]
 
+# Pairwise interactions motivated by the confusion analysis (AS vs RA/PsA,
+# SLE serology, RF/anti-CCP).  They are always computed; the bundle decides
+# which subset the model consumes.
+INTERACTION_FEATURES = [
+    "hla_b27_x_crp",
+    "hla_b27_x_esr",
+    "rf_x_ccp",
+    "ana_x_dsdna",
+    "c3_x_c4",
+    "crp_x_esr",
+]
+EXTENDED_FEATURES = MODEL_FEATURES + INTERACTION_FEATURES
+
 
 # ---------------------------------------------------------------------------
 # Loading / cleaning
@@ -238,6 +251,18 @@ def add_derived_features(df: pd.DataFrame) -> pd.DataFrame:
     out["complement_ratio"] = out["c3"] / c4
     out["autoantibody_burden"] = out[BINARY_RAW].sum(axis=1, skipna=True)
     out["n_missing"] = out[NUMERIC_RAW + BINARY_RAW].isna().sum(axis=1)
+    return out
+
+
+def add_interaction_features(df: pd.DataFrame) -> pd.DataFrame:
+    """Add the pairwise interaction block (NaN-aware, purely multiplicative)."""
+    out = df.copy()
+    out["hla_b27_x_crp"] = out["hla_b27"] * out["crp"]
+    out["hla_b27_x_esr"] = out["hla_b27"] * out["esr"]
+    out["rf_x_ccp"] = out["rf"] * out["anti_ccp"]
+    out["ana_x_dsdna"] = out["ana"] * out["anti_dsdna"]
+    out["c3_x_c4"] = out["c3"] * out["c4"]
+    out["crp_x_esr"] = out["crp"] * out["esr"]
     return out
 
 

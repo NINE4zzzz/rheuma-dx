@@ -76,6 +76,8 @@ def compute_metrics(
     }
     if y_proba is not None:
         fprs, tprs, aucs, aps = [], [], [], []
+        top3 = np.argsort(y_proba, axis=1)[:, ::-1][:, :3]
+        top3_hits = {}
         for i, name in enumerate(class_names):
             binary = y_true == i
             fp = int(((y_pred == i) & ~binary).sum())
@@ -85,10 +87,15 @@ def compute_metrics(
             tprs.append(float(r[i]))
             aucs.append(float(roc_auc_score(binary, y_proba[:, i])))
             aps.append(float(average_precision_score(binary, y_proba[:, i])))
-            out["per_class"][name].update({"fpr_ovr": fpr, "roc_auc_ovr": aucs[-1], "pr_auc": aps[-1]})
+            hit = float((top3[binary] == i).any(axis=1).mean()) if binary.any() else 0.0
+            top3_hits[name] = hit
+            out["per_class"][name].update(
+                {"fpr_ovr": fpr, "roc_auc_ovr": aucs[-1], "pr_auc": aps[-1], "top3_recall": hit}
+            )
         out["macro_fpr_ovr"] = float(np.nanmean(fprs))
         out["control_fpr"] = out["per_class"].get("control", {}).get("fpr_ovr")
         out["macro_tpr_ovr"] = float(np.mean(tprs))
+        out["macro_top3_recall"] = float(np.mean(list(top3_hits.values())))
         out["roc_auc_ovr_macro"] = float(np.mean(aucs))
         out["pr_auc_macro"] = float(np.mean(aps))
         out["log_loss"] = float(log_loss(y_true, np.clip(y_proba, 1e-12, 1 - 1e-12)))

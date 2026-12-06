@@ -31,6 +31,41 @@ def apply_thresholds(
     return pred
 
 
+def apply_group_thresholds(
+    proba: np.ndarray,
+    thresholds: dict[str, float],
+    group_overrides: dict[str, dict[str, float]] | None,
+    group_values: list[str] | None,
+    class_names: list[str] | None = None,
+) -> np.ndarray:
+    """Apply per-row threshold overrides for a sensitive group (e.g. sex).
+
+    ``group_overrides`` maps group value -> {class: threshold}; rows whose group
+    has no override use the global thresholds.  Used for equalized-odds
+    post-processing experiments.
+    """
+    class_names = class_names or CLASS_ORDER
+    proba = np.asarray(proba)
+    thr = np.tile(
+        np.array([thresholds.get(c, DEFAULT_THRESHOLD) for c in class_names]),
+        (len(proba), 1),
+    )
+    if group_overrides and group_values is not None:
+        group_values = np.asarray(group_values)
+        for group, class_map in group_overrides.items():
+            mask = group_values == group
+            if not mask.any():
+                continue
+            for cls, value in class_map.items():
+                thr[mask, class_names.index(cls)] = value
+    mask = proba >= thr
+    has_candidate = mask.any(axis=1)
+    scores = np.where(mask, proba, -1.0)
+    pred = scores.argmax(axis=1)
+    pred[~has_candidate] = proba[~has_candidate].argmax(axis=1)
+    return pred
+
+
 def macro_fpr(y_true: np.ndarray, y_pred: np.ndarray, n_classes: int = 7) -> float:
     """Macro one-vs-rest false-positive rate."""
     cm = confusion_matrix(y_true, y_pred, labels=list(range(n_classes)))
