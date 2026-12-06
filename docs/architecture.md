@@ -36,7 +36,7 @@
 | Kafka 3.9 (KRaft) | Топики `lab.results.raw`, `lab.results.features`, `predictions`, `lab.results.dlq` |
 
 ### 2.4 ML-платформа
-- Обучение: `train_baseline.py`, `train_experiments.py` (Optuna, 5-fold CV), `train_final.py` (LightGBM, калибровка, пороги, SHAP, fairness).
+- Обучение: `train_baseline.py`, `train_experiments.py` (Optuna, 5-fold CV), `train_final.py` (XGBoost, калибровка, пороги, SHAP, fairness).
 - Проверка гипотез: `hypotheses.py` (10-fold CV, Wilcoxon).
 - Реестр артефактов: `artifacts/model.joblib` + `model.sha256`, `metrics.json`, `best_params.json`, `requirements-lock.txt`.
 
@@ -47,7 +47,7 @@
 
 ### 2.6 Мониторинг и управление
 - Prometheus + (перспектива) Grafana, алерты на дрейф и латентность.
-- A/B shadow-режим: champion LogReg vs challenger LightGBM (`docs/ab_test_plan.md`).
+- A/B shadow-режим: champion LogReg vs challenger XGBoost (`docs/ab_test_plan.md`).
 - Аудит: модель-карта, fairness-отчёт, data lineage (raw → features → predictions).
 
 ## 3. Поток данных
@@ -71,7 +71,7 @@ Excel ─► raw.patients ─► cleaned.patients ─► features.patient_featur
 
 | # | Решение | Альтернативы | Обоснование |
 |---|---|---|---|
-| ADR-1 | LightGBM как финальная модель | XGBoost, RF, LogReg | Лучшее качество на валидации, нативная обработка NaN, быстрая SHAP-объяснимость, малая латентность. |
+| ADR-1 | XGBoost как финальная модель | LightGBM, RF, LogReg | Лучшее качество на валидации (macro-F1 0.8492 против 0.8388 у LightGBM), нативная обработка NaN, быстрая SHAP-объяснимость, малая латентность. |
 | ADR-2 | Пороговые правила (cost-sensitive) вместо чистого argmax | argmax, sample weights | Позволяет целенаправленно поднять recall в рамках FPR-ограничения. |
 | ADR-3 | Postgres + Redis для feature store | DynamoDB, ClickHouse | Локально воспроизводимо в Docker, point-in-time через SQL, Redis — низкая латентность. |
 | ADR-4 | Kafka KRaft (без ZooKeeper) | Pulsar, RabbitMQ | Проще инфраструктура, стандартная модель consumer group с ручным commit. |
