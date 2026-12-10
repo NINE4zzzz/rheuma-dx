@@ -1,0 +1,30 @@
+# HELP rheuma_drift_psi Population Stability Index per feature
+# TYPE rheuma_drift_psi gauge
+rheuma_drift_psi{feature="age"} 0.002283
+rheuma_drift_psi{feature="gender"} 0.000857
+rheuma_drift_psi{feature="esr"} 0.008909
+rheuma_drift_psi{feature="crp"} 0.008965
+rheuma_drift_psi{feature="rf"} 0.004998
+rheuma_drift_psi{feature="anti_ccp"} 0.004569
+rheuma_drift_psi{feature="hla_b27"} 0.000000
+rheuma_drift_psi{feature="ana"} 0.000000
+rheuma_drift_psi{feature="anti_ro"} 0.000000
+rheuma_drift_psi{feature="anti_la"} 0.000000
+rheuma_drift_psi{feature="anti_dsdna"} 0.000000
+rheuma_drift_psi{feature="anti_sm"} 0.000000
+rheuma_drift_psi{feature="c3"} 0.006430
+rheuma_drift_psi{feature="c4"} 0.017275
+rheuma_drift_psi{feature="gender_male"} 0.000000
+rheuma_drift_psi{feature="age_group"} 0.000221
+rheuma_drift_psi{feature="crp_esr_ratio"} 0.003395
+rheuma_drift_psi{feature="inflammation_index"} 0.005926
+rheuma_drift_psi{feature="rf_ccp_ratio"} 0.010691
+rheuma_drift_psi{feature="complement_ratio"} 0.011754
+rheuma_drift_psi{feature="autoantibody_burden"} 0.001389
+rheuma_drift_psi{feature="n_missing"} 0.001782
+# HELP rheuma_drift_max_psi Maximum PSI across features
+# TYPE rheuma_drift_max_psi gauge
+rheuma_drift_max_psi 0.017275
+# HELP rheuma_drift_features_total Number of features above the drift threshold
+# TYPE rheuma_drift_features_total gauge
+rheuma_drift_features_total 0

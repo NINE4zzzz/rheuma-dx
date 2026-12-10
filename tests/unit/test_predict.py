@@ -1,11 +1,12 @@
 """Tests for model loading, integrity checks and inference."""
 from __future__ import annotations
 
+import joblib
 import numpy as np
 import pytest
 
 from src.data.preprocessing import MODEL_FEATURES
-from src.models.predict import ModelService, raw_patient_to_frame, urgency_reason
+from src.models.predict import ModelService, raw_patient_to_frame, sha256_file, urgency_reason
 
 
 def test_predict_patient_returns_ranked_diagnosis(toy_model_service: ModelService, toy_patient) -> None:
@@ -51,6 +52,31 @@ def test_raw_patient_to_frame_missing_optional_labs(toy_patient) -> None:
     assert frame["esr"].isna().all()
     assert frame["gender_male"].iloc[0] == 1.0
     assert frame["n_missing"].iloc[0] > 0
+
+
+def test_predict_feature_vector_accepts_nulls(toy_model_service: ModelService) -> None:
+    features = {name: None for name in MODEL_FEATURES}
+    features.update({"age": 45.0, "gender_male": 0.0, "age_group": 1.0, "hla_b27": 1.0})
+    result = toy_model_service.predict_feature_vector(features, explain=False)
+    assert result["predicted_class"]
+    assert len(result["top3"]) == 3
+
+
+def test_mondrian_conformal_and_abstain_fields(toy_model_service: ModelService, toy_patient, tmp_path) -> None:
+    bundle = joblib.load(toy_model_service.model_path)
+    bundle["conformal"] = {"alpha": 0.1, "q": 0.5}
+    bundle["conformal_by_class"] = {name: 0.5 for name in bundle["class_order"]}
+    bundle["abstain_margin"] = 0.99
+    path = tmp_path / "bundle_v12.joblib"
+    joblib.dump(bundle, path)
+    path.with_suffix(".sha256").write_text(sha256_file(path), encoding="utf-8")
+
+    result = ModelService(path).predict_patient(toy_patient, explain=False)
+    assert result["prediction_set"]
+    assert set(result["prediction_set"]) <= set(bundle["class_order"])
+    assert result["abstain"] is True
+    assert result["requires_review"] is True
+    assert "low margin" in result["review_reason"]
 
 
 def test_temperature_scaling_normalises(toy_model_service: ModelService) -> None:

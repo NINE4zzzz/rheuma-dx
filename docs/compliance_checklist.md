@@ -10,7 +10,7 @@
 |---|---|---|---|---|
 | 1.1 | Бизнес-задача, ML/бизнес-метрики, FR/NFR с обоснованием | `docs/requirements.md` | ✅ | 12 FR, 10 NFR, формулы метрик, матрица рисков |
 | 1.2 | Архитектурная диаграмма: источники, хранилища, обработка, ML, API, мониторинг | `docs/architecture.png`, `docs/architecture.md` | ✅ | генерируется `scripts/build_architecture.py` |
-| 1.3 | ≥3 гипотезы, ≥1 не опровергнута, A/B-план с методологией и champion-моделью | `docs/experiments.md`, `docs/ab_test_plan.md`, `artifacts/hypotheses.json` | ✅ | H1 и H4 не опровергнуты; McNemar n≈680; champion LogReg |
+| 1.3 | ≥3 гипотезы, ≥1 не опровергнута, A/B-план с методологией и champion-моделью | `docs/experiments.md`, `docs/ab_test_plan.md`, `docs/ab_test_results.md`, `artifacts/hypotheses.json` | ✅ | H1 и H4 не опровергнуты; McNemar n≈680; champion LogReg; offline A/B: Δ macro-recall +1.93 п.п., top-3 p=0.002 |
 | 2.1 | Загрузка в PostgreSQL, EDA, очистка, кодирование, производные признаки | `src/data/load_raw.py`, `notebooks/01_data_preparation.ipynb`, `src/data/preprocessing.py` | ✅ | 12 085 строк в `raw.patients`; 0 дубликатов; 6 производных признаков |
 | 2.2 | 4 слоя raw/cleaned/features/enriched, идемпотентный ETL | `sql/schema.sql`, `sql/layers.sql`, `src/etl_pipeline.py` | ✅ | `artifacts/etl_quality.json` = PASS |
 | 3.1 | Baseline на 7 классах, метрики, анализ ошибок | `src/models/train_baseline.py`, `notebooks/02_baseline_model.ipynb` | ✅ | test macro-F1 0.7913, recall 0.8244 |
@@ -21,11 +21,11 @@
 
 | Блок | Требование | Где реализовано | Статус | Доказательство |
 |---|---|---|---|---|
-| 4.1 | Offline FS (Postgres, ≥5 признаков, SQL-функции), online Redis, Python API, материализация, web-scraping | `sql/feature_store.sql`, `src/features/feature_store.py`, `src/features/materialize.py`, `src/data/scrape_enrichment.py` | ✅ | 8 типизированных признаков + JSONB; `upsert_features`, `get_features_as_of`, `backfill`, `materialize`; 12 085 сущностей в Redis; fallback CSV |
-| 4.2 | Kafka: инфраструктура, producer (retries, async), consumer (group.id, атомарность offset, дедуп) | `src/streaming/*`, `deployment/docker-compose.yml`, `scripts/smoke_test.sh` | ✅ | Kafka KRaft поднята, топики созданы; прогон 50 событий: 50 уникальных `event_id` в `predictions`, lag 0, значения в Redis; DLQ-обработка реализована |
+| 4.1 | Offline FS (Postgres, ≥5 признаков, SQL-функции), online Redis, Python API, материализация, web-scraping | `sql/feature_store.sql`, `src/features/feature_store.py`, `src/features/materialize.py`, `src/data/scrape_enrichment.py` | ✅ | 8 типизированных признаков + JSONB; `upsert_features`, `get_features_as_of`, `backfill`, `materialize`; 12 085 сущностей в Redis; 12/12 антител обогащены Wikipedia, ETL `auto` → enriched CSV, fallback CSV |
+| 4.2 | Kafka: инфраструктура, producer (retries, async), consumer (group.id, атомарность offset, дедуп) | `src/streaming/*`, `deployment/docker-compose.yml`, `scripts/smoke_test.sh` | ✅ | Kafka KRaft поднята, топики созданы; прогон 30 событий сверен с прямой моделью; lag 20, DLQ 69; Schema Registry ids 1/2; DLQ-обработка реализована |
 | 5.1 | FastAPI с валидацией, тестами, OpenAPI, метриками | `src/api/*`, `tests/integration/test_api.py` | ✅ | `/predict`, `/predict/batch`, `/health`, `/model/info`, `/features/{id}`, `/metrics`; smoke test пройден (< 40 мс); prediction_set в ответе |
 | 5.2 | Docker + Compose для всего проекта, healthchecks | `deployment/Dockerfile.api`, `deployment/Dockerfile.etl`, `deployment/docker-compose.yml` | ✅ | postgres/redis/kafka/api/etl/producer/consumer/prometheus, healthchecks, volumes |
-| 6.1 | Unit + integration тесты, покрытие > 60% | `tests/`, `artifacts/coverage/` | ✅ | **74.8%**, 107 тестов, интеграционные с реальными Postgres/Redis |
+| 6.1 | Unit + integration тесты, покрытие > 60% | `tests/`, `artifacts/coverage/` | ✅ | **70.2%**, 193 passed, интеграционные с реальными Postgres/Redis/Kafka + Playwright e2e |
 | 6.2 | README, .gitignore, документация, разные коммиты | `README.md`, `.gitignore`, `docs/`, git history | ✅ | conventional commits по фазам |
 
 ## Артефакты сдачи
@@ -48,7 +48,7 @@
 | ROC-AUC OvR | 0.9884 | — | — |
 | PR-AUC | 0.9414 | — | — |
 | Top-3 recall (macro) | **0.9997** | — | — |
-| Conformal-покрытие (α=0.10) | 0.8958 | ≈ 0.90 | ✅ |
+| Conformal-покрытие (α=0.10, Mondrian) | 0.9112 | ≈ 0.90 | ✅ |
 | p95 latency (с SHAP) | **10.1 мс** | < 300 мс | ✅ |
 | Recall АС (худший класс) | 0.6959 | ≥ 0.75 | ❌ |
 | Max EO diff (пол) | 0.1108 | ≤ 0.10 | ❌ |

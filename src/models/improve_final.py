@@ -35,7 +35,6 @@ from sklearn.metrics import confusion_matrix
 from xgboost import XGBClassifier
 
 from src.data.preprocessing import (
-    CLASS_DISPLAY,
     CLASS_ORDER,
     EXTENDED_FEATURES,
     MODEL_FEATURES,
@@ -245,11 +244,11 @@ def bootstrap_eo_ci(
         idx = rng.randint(0, n, size=n)
         result = equalized_odds(y_true[idx], y_pred[idx], groups.iloc[idx].reset_index(drop=True))
         values.append(result["max_equalized_odds_diff"])
-    values = np.asarray(values)
+    values_arr = np.asarray(values)
     return {
-        "mean": float(values.mean()),
-        "ci_low": float(np.percentile(values, 2.5)),
-        "ci_high": float(np.percentile(values, 97.5)),
+        "mean": float(values_arr.mean()),
+        "ci_low": float(np.percentile(values_arr, 2.5)),
+        "ci_high": float(np.percentile(values_arr, 97.5)),
     }
 
 

@@ -1,0 +1,75 @@
+groups:
+  - name: rheuma-dx-api
+    rules:
+      - alert: RheumaApiDown
+        expr: up{job="rheuma-api"} == 0
+        for: 2m
+        labels: {severity: critical}
+        annotations:
+          summary: "rheuma-dx API недоступен"
+          description: "Prometheus не может скрейпить /metrics более 2 минут."
+
+      - alert: RheumaHighErrorRate
+        expr: |
+          sum(rate(rheuma_api_requests_total{status=~"5.."}[5m]))
+          / clamp_min(sum(rate(rheuma_api_requests_total[5m])), 1e-9) > 0.05
+        for: 5m
+        labels: {severity: critical}
+        annotations:
+          summary: "Доля 5xx выше 5%"
+          description: "Проверьте логи API и состояние модели/БД."
+
+      - alert: RheumaHighLatencyP95
+        expr: |
+          histogram_quantile(0.95,
+            sum by (le) (rate(rheuma_api_request_latency_seconds_bucket[5m]))
+          ) > 0.3
+        for: 5m
+        labels: {severity: warning}
+        annotations:
+          summary: "p95 задержки API выше 300 мс"
+          description: "NFR-01: p95 инференса должен быть ≤ 300 мс."
+
+      - alert: RheumaAbstainRateHigh
+        expr: |
+          sum(rate(rheuma_abstain_predictions_total[10m]))
+          / clamp_min(sum(rate(rheuma_predictions_total[10m])), 1e-9) > 0.15
+        for: 10m
+        labels: {severity: warning}
+        annotations:
+          summary: "Более 15% предсказаний отложены на проверку"
+          description: "Проверьте дрейф входных данных и калибровку."
+
+      - alert: RheumaUrgentSpike
+        expr: rate(rheuma_urgent_predictions_total[10m]) > 0.5
+        for: 10m
+        labels: {severity: warning}
+        annotations:
+          summary: "Всплеск urgent-флагов"
+          description: "Проверьте распределение входных данных и пороги."
+
+  - name: rheuma-dx-data
+    rules:
+      - alert: RheumaFeatureDrift
+        expr: rheuma_drift_max_psi > 0.2
+        for: 15m
+        labels: {severity: warning}
+        annotations:
+          summary: "PSI дрейфа признаков выше 0.2"
+          description: "Запустите переобучение/аудит данных: src.monitoring.drift."
+
+      - alert: RheumaKafkaLagHigh
+        expr: rheuma_kafka_consumer_lag_total > 1000
+        for: 10m
+        labels: {severity: warning}
+        annotations:
+          summary: "Лаг Kafka consumer выше 1000 сообщений"
+          description: "Проверьте consumer и DLQ."
+
+      - alert: RheumaKafkaDlqNotEmpty
+        expr: rheuma_kafka_dlq_depth > 0
+        for: 5m
+        labels: {severity: warning}
+        annotations:
+          summary: "В DLQ появились сообщения"
+          description: "Разберите poison messages в lab.results.dlq."

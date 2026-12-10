@@ -21,7 +21,7 @@
 ### 2.1 Источники данных
 - **Excel-датасет** (Data in Brief, PMC12152559) — 12 085 записей, 14 признаков, 7 классов, CC0.
 - **ЛИС/EMR (перспектива)** — поток HL7/FHIR от лабораторной системы.
-- **Публичные справочники** (Wikipedia/MedlinePlus) — обогащение `enriched` с обязательным fallback на `data/reference/antibody_associations.csv`.
+- **Публичные справочники** (Wikipedia/MedlinePlus) — обогащение `enriched` (12/12 антител) с обязательным fallback на `data/reference/antibody_associations.csv`.
 
 ### 2.2 Приём и обработка
 - `src/data/load_raw.py` — Excel → `raw.patients` (openpyxl + SQLAlchemy), с `raw_row_id` для стабильного порядка.

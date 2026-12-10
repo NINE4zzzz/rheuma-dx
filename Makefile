@@ -9,7 +9,7 @@ endif
 COMPOSE := docker compose -f deployment/docker-compose.yml
 DATA := data/raw/Rheumatic and Autoimmune Disease Dataset.xlsx
 
-.PHONY: bootstrap data up down logs etl fs train api test stream report slides smoke lint clean
+.PHONY: bootstrap data up down logs etl fs train api test stream report slides smoke lint clean monitor ab shadow migrate manifest release trust profiles
 
 bootstrap: ## Create the venv and install dependencies
 	uv venv --python 3.11 .venv || python -m venv .venv
@@ -23,7 +23,7 @@ up: ## Start Postgres, Redis and Kafka (KRaft)
 	$(COMPOSE) up -d postgres redis kafka kafka-init
 
 down: ## Stop all containers
-	$(COMPOSE) --profile etl --profile streaming --profile monitoring down
+	$(COMPOSE) --profile etl --profile streaming --profile monitoring --profile schema down
 
 logs:
 	$(COMPOSE) logs -f --tail 100
@@ -59,9 +59,32 @@ smoke: ## End-to-end smoke test against a running API
 	$(BASH) scripts/smoke_test.sh
 
 lint:
-	$(PY) -m ruff check src tests || true
-	$(PY) -m black --check src tests || true
+	$(PY) -m ruff check src tests scripts
+
+monitor: ## One drift + Kafka-lag export cycle
+	$(PY) scripts/monitoring_job.py --once
+
+ab: ## Offline A/B analysis
+	$(PY) -m src.models.ab_test
+
+shadow: ## Shadow A/B simulation on the test split
+	$(PY) -m src.ab.shadow --simulate
+
+migrate: ## Apply pending SQL migrations
+	$(PY) -m src.db.migrate --apply
+
+manifest: ## Hash key artefacts
+	$(PY) scripts/build_manifest.py
+
+release: ## Build the GitHub Release bundle
+	$(PY) scripts/package_release.py
+
+trust: ## Circularity/robustness audit
+	$(PY) -m src.models.trust_audit
+
+profiles: ## AS threshold Pareto profiles
+	$(PY) -m src.models.threshold_profiles
 
 clean:
-	rm -rf artifacts/coverage artifacts/figures artifacts/shap
+	rm -rf .pytest_cache .ruff_cache .mypy_cache htmlcov .coverage
 	find . -name __pycache__ -type d -prune -exec rm -rf {} +

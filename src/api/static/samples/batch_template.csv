@@ -1,0 +1,4 @@
+age,gender,esr,crp,rf,anti_ccp,hla_b27,ana,anti_ro,anti_la,anti_dsdna,anti_sm,c3,c4
+52,Female,42,18.5,32,30,Negative,Positive,Negative,Negative,Negative,Negative,110,28
+34,Female,45,12,8,2,Negative,Positive,Positive,Positive,Positive,Positive,62,9
+29,Male,8,1.2,4,1,Negative,Negative,Negative,Negative,Negative,Negative,150,32

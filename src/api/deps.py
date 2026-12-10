@@ -10,8 +10,10 @@ from fastapi import HTTPException
 
 from src.data.load_raw import get_engine
 from src.features.feature_store import FeatureStore
+from src.models.ood import load_reference_ranges
 from src.models.predict import ModelService
 from src.utils.io import MODEL_PATH
+from src.utils.secrets import secret
 
 
 @lru_cache(maxsize=1)
@@ -34,7 +36,7 @@ def get_feature_store() -> FeatureStore | None:
     load_dotenv()
     try:
         engine = get_engine()
-        client = redis.Redis.from_url(os.getenv("REDIS_URL", "redis://localhost:6379/0"))
+        client = redis.Redis.from_url(secret("REDIS_URL") or "redis://localhost:6379/0")
         client.ping()
         return FeatureStore(engine, client)
     except Exception:  # noqa: BLE001 - feature lookup is an optional endpoint
@@ -47,3 +49,12 @@ def require_feature_store() -> FeatureStore:
     if store is None:
         raise HTTPException(status_code=503, detail="Feature store (Postgres/Redis) is unavailable")
     return store
+
+
+@lru_cache(maxsize=1)
+def get_reference_ranges() -> dict | None:
+    """Training-support ranges for the OOD guard (``None`` if not built)."""
+    try:
+        return load_reference_ranges()
+    except FileNotFoundError:
+        return None

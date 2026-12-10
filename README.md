@@ -1,251 +1,673 @@
-# rheuma-dx
+<div align="center">
 
-**Дифференциальная диагностика ревматических и аутоиммунных заболеваний по лабораторной панели.**
+<h1>🩺 rheuma-dx</h1>
 
-Итоговый проект аттестации «Инженер-архитектор в сфере ИИ» (вариант «Здравоохранение»). Система поддержки принятия решений для ревматолога: по 14 лабораторным показателям и демографии возвращает **top-3 диагноза с вероятностями**, **SHAP-объяснение** и **флаг срочности**. Модель не заменяет врача.
+<p>
+  <b>Система поддержки врачебных решений для дифференциальной диагностики<br/>
+  ревматических и аутоиммунных заболеваний по лабораторной панели</b>
+</p>
+
+<p>
+  <img alt="Python" src="https://img.shields.io/badge/Python-3.11-3776AB?style=for-the-badge&logo=python&logoColor=white"/>
+  <img alt="Model" src="https://img.shields.io/badge/Модель-v1.2.0-8A2BE2?style=for-the-badge"/>
+  <img alt="XGBoost" src="https://img.shields.io/badge/XGBoost-финальная_модель-EB5E28?style=for-the-badge"/>
+  <img alt="FastAPI" src="https://img.shields.io/badge/FastAPI-REST_API-009688?style=for-the-badge&logo=fastapi&logoColor=white"/>
+</p>
+
+<p>
+  <img alt="Docker" src="https://img.shields.io/badge/Docker-Compose-2496ED?style=flat-square&logo=docker&logoColor=white"/>
+  <img alt="PostgreSQL" src="https://img.shields.io/badge/PostgreSQL-16-4169E1?style=flat-square&logo=postgresql&logoColor=white"/>
+  <img alt="Redis" src="https://img.shields.io/badge/Redis-7-DC382D?style=flat-square&logo=redis&logoColor=white"/>
+  <img alt="Kafka" src="https://img.shields.io/badge/Kafka-3.9_KRaft-231F20?style=flat-square&logo=apachekafka&logoColor=white"/>
+  <img alt="Prometheus" src="https://img.shields.io/badge/Prometheus-monitoring-E6522C?style=flat-square&logo=prometheus&logoColor=white"/>
+  <img alt="Grafana" src="https://img.shields.io/badge/Grafana-dashboards-F46800?style=flat-square&logo=grafana&logoColor=white"/>
+  <img alt="License" src="https://img.shields.io/badge/Лицензия-TBD-lightgrey?style=flat-square"/>
+  <img alt="CI" src="https://img.shields.io/badge/CI-TBD-lightgrey?style=flat-square"/>
+</p>
+
+<p>
+  <a href="#-что-это">Обзор</a> &nbsp;•&nbsp;
+  <a href="#-возможности">Возможности</a> &nbsp;•&nbsp;
+  <a href="#-архитектура">Архитектура</a> &nbsp;•&nbsp;
+  <a href="#-технологический-стек">Стек</a> &nbsp;•&nbsp;
+  <a href="#-быстрый-старт">Быстрый старт</a> &nbsp;•&nbsp;
+  <a href="#-тестирование">Тесты</a> &nbsp;•&nbsp;
+  <a href="#-документация-и-артефакты">Документация</a>
+</p>
+
+</div>
 
 ---
 
-## Ключевые результаты
+## 🔎 Что это
 
-Все числа получены запуском кода на реальном датасете (`artifacts/metrics.json`).
+**rheuma-dx** — прототип CDSS (*Clinical Decision Support System*, система поддержки принятия врачебных решений). Он помогает ориентироваться в дифференциальной диагностике ревматических и аутоиммунных заболеваний: по стандартной лабораторной панели система предлагает наиболее вероятные диагнозы и **объясняет**, почему.
 
-| Метрика (test, n = 1 813) | Значение | Цель |
+<div align="center">
+
+| 📊 **12 085** | 🧬 **14** | 🏷️ **7** | 🎯 **top-3** |
+|:---:|:---:|:---:|:---:|
+| записей в датасете | лабораторных признаков | классов диагнозов | диагноза на выходе |
+
+</div>
+
+### Что на входе и что на выходе
+
+<table>
+<tr>
+<td width="40%" valign="top">
+
+#### 📥 Вход
+- **14** лабораторных показателей
+- возраст
+- пол
+
+</td>
+<td width="60%" valign="top">
+
+#### 📤 Выход
+- 🎯 **top-3 диагноза** с вероятностями
+- 🔍 **SHAP-объяснение** — какие показатели повлияли на результат
+- 📐 **conformal-набор** — набор диагнозов со статистической гарантией покрытия
+- 🚨 **флаг срочности**
+- 🤷 **зона abstain** — случаи, когда модель честно воздерживается от ответа
+
+</td>
+</tr>
+</table>
+
+Проект — это не только модель, а законченная система: **веб-интерфейс (RU/EN)**, **REST API**, **feature store**, **потоковая обработка на Kafka** и **мониторинг дрейфа данных**.
+
+> [!WARNING]
+> **Исследовательский прототип.** Это не медицинское изделие. Использовать его в клинической практике без внешней валидации нельзя — см. [Ограничения и планы](#-ограничения-и-планы).
+
+### 👥 С чего начать
+
+| Если вы… | Читайте |
+|---|---|
+| 👀 быстро смотрите репозиторий (рекрутер, тимлид) | [Возможности](#-возможности) → [Архитектура](#-архитектура) → [Стек](#-технологический-стек) |
+| 💻 хотите запустить проект | [Быстрый старт](#-быстрый-старт) → [Переменные окружения](#-переменные-окружения) → [Тестирование](#-тестирование) |
+| 🧪 изучаете модель и данные (ML-инженер, исследователь) | [Как читать результат](#-как-читать-результат) → [Важно знать](#-важно-знать-о-модели-и-данных) → [Документация и артефакты](#-документация-и-артефакты) |
+
+---
+
+## ✨ Возможности
+
+<table>
+<tr>
+<td align="center" width="33%" valign="top">
+<h3>🎯</h3>
+<b>Top-3 предсказание</b><br/>
+Три наиболее вероятных диагноза с вероятностями
+</td>
+<td align="center" width="33%" valign="top">
+<h3>🔍</h3>
+<b>SHAP-объяснения</b><br/>
+Глобальные (по модели) и локальные (по пациенту) объяснения
+</td>
+<td align="center" width="33%" valign="top">
+<h3>📐</h3>
+<b>Conformal-набор</b><br/>
+Не один «угаданный» ответ, а набор классов с гарантией покрытия
+</td>
+</tr>
+<tr>
+<td align="center" valign="top">
+<h3>🚨</h3>
+<b>Триаж и срочность</b><br/>
+Пороговое правило, настроенное на высокий recall срочных случаев
+</td>
+<td align="center" valign="top">
+<h3>🤷</h3>
+<b>Зона abstain</b><br/>
+При низкой уверенности система не навязывает диагноз
+</td>
+<td align="center" valign="top">
+<h3>🌍</h3>
+<b>Интерфейс RU / EN</b><br/>
+Лёгкий UI на HTML, CSS и vanilla JavaScript
+</td>
+</tr>
+<tr>
+<td align="center" valign="top">
+<h3>🔌</h3>
+<b>REST API</b><br/>
+FastAPI, валидация через Pydantic v2, метрики для Prometheus
+</td>
+<td align="center" valign="top">
+<h3>📡</h3>
+<b>Kafka-стриминг</b><br/>
+Producer → consumer → предсказания; сбойные события уходят в DLQ
+</td>
+<td align="center" valign="top">
+<h3>🗄️</h3>
+<b>Feature store</b><br/>
+Офлайн — PostgreSQL, онлайн — Redis
+</td>
+</tr>
+<tr>
+<td align="center" valign="top">
+<h3>📊</h3>
+<b>Мониторинг дрейфа</b><br/>
+PSI / KS, лаг Kafka, дашборды в Grafana
+</td>
+<td align="center" valign="top">
+<h3>🧪</h3>
+<b>A/B и shadow-тесты</b><br/>
+Сравнение моделей и последовательный анализ
+</td>
+<td align="center" valign="top">
+<h3>🧾</h3>
+<b>Готовые документы</b><br/>
+Model card, PDF-отчёт, презентация PPTX, чек-лист соответствия
+</td>
+</tr>
+</table>
+
+---
+
+## 🧭 Как читать результат
+
+В ответе системы присутствуют **два разных «диагноза»**. Это сделано намеренно:
+
+| Поле | Что это | Зачем нужно |
 |---|---|---|
-| Macro-recall | **0.844** | ≥ 0.80 ✅ |
-| Macro-F1 | 0.838 | — |
-| Macro-FPR (OvR) | **0.027** | < 0.20 ✅ |
-| Control FPR | 0.011 | < 0.20 ✅ |
-| ROC-AUC OvR | 0.988 | — |
-| PR-AUC | 0.941 | — |
-| Top-3 recall (macro) | **0.9997** | — |
-| Conformal-покрытие (α=0.10) | 0.896 | ≈0.90 ✅ |
-| p95 инференса (с SHAP) | **10.1 мс** | < 300 мс ✅ |
-| Recall худшего класса (АС) | 0.696 | ≥ 0.75 ❌ |
-| Max equalized-odds diff | 0.111 (пол), 0.120 (возраст) | ≤ 0.10 ❌ |
+| `predicted_class` | Класс с максимальной вероятностью (argmax) | **Показать** основное предсказание |
+| `triage_class` | Результат **порогового правила** | **Не пропустить** срочные случаи (высокий recall, urgent) |
 
-Сравнение с baseline (LogisticRegression): test macro-F1 0.791 → 0.853 (argmax) / 0.838 (пороговое правило), macro-recall 0.824 → 0.844, macro-FPR 0.034 → 0.027. Версия 1.1.0 добавляет conformal-наборы, bootstrap-CI, top-3-оценку и equalized-odds постобработку для пола (max EO 0.178 → 0.111).
+> [!IMPORTANT]
+> Эти два значения могут не совпадать. При доработке модели, API или UI не смешивайте их.
 
-## Датасет
+<details>
+<summary><b>📖 Мини-глоссарий терминов</b></summary>
 
-Mahdi M. F., Jahani A., Abd D. H. *Diagnosis of Rheumatic and Autoimmune Diseases Dataset*. **Data in Brief 60:111623 (2025)**, PMCID [PMC12152559](https://pmc.ncbi.nlm.nih.gov/articles/PMC12152559/), DOI [10.1016/j.dib.2025.111623](https://doi.org/10.1016/j.dib.2025.111623). Harvard Dataverse DOI 10.7910/DVN/VM4OR3, лицензия **CC0 1.0**.
+<br/>
 
-12 085 записей · 14 признаков · 7 классов (РА, АС, Шёгрен, ПсА, СКВ, РеА, Control) · дисбаланс 5.52:1 · пропуски 9–43% · один госпиталь и 3 лаборатории Багдада (2019–2024).
+| Термин | Простыми словами |
+|---|---|
+| **CDSS** | Система, которая помогает врачу принять решение, но не заменяет его |
+| **Дифференциальная диагностика** | Сравнение похожих заболеваний, чтобы выбрать наиболее вероятное |
+| **SHAP** | Метод объяснения: показывает вклад каждого признака в ответ модели |
+| **Conformal prediction** | Метод, который выдаёт набор классов, содержащий верный ответ с заданной вероятностью |
+| **Abstain** | Решение модели «не отвечать», если уверенность недостаточна |
+| **Триаж (triage)** | Сортировка случаев по срочности |
+| **Recall** | Доля реальных положительных случаев, которые модель нашла |
+| **Feature store** | Хранилище признаков, общее для обучения и работы системы |
+| **PSI / KS** | Статистические показатели дрейфа: насколько новые данные отличаются от обучающих |
+| **DLQ (dead-letter queue)** | Отдельный топик для событий, которые не удалось обработать |
+| **KRaft** | Режим Kafka без отдельного ZooKeeper |
 
-> Исходный `.xlsx` не коммитится (`.gitignore`). Положите его в `data/raw/Rheumatic and Autoimmune Disease Dataset.xlsx`.
+</details>
 
-## Архитектура
+---
 
-![Архитектура](docs/architecture.png)
+## 🏗️ Архитектура
 
-Подробно: [docs/architecture.md](docs/architecture.md).
+### Общая схема
 
-## Структура репозитория
+```mermaid
+flowchart LR
+    XLS["📄 Excel"] --> RAW["raw.patients"]
+    RAW --> CLN["cleaned.patients"]
+    CLN --> FEAT["features.patient_features"]
 
+    subgraph STORE["🗄️ Хранение признаков"]
+        FS["fs.patient_features<br/>(PostgreSQL)"]
+        RDS[("Redis<br/>online store")]
+    end
+    FEAT --> FS --> RDS
+
+    subgraph ML["🧠 Обучение"]
+        TRAIN["LogReg · RF · LightGBM<br/>XGBoost · SVM · MLP"]
+        MODEL["artifacts/model.joblib"]
+        TRAIN --> MODEL
+    end
+    FEAT --> TRAIN
+
+    subgraph SERVE["⚡ Serving"]
+        API["FastAPI"]
+        UI["🖥️ Веб-интерфейс RU/EN"]
+        API --> UI
+    end
+    MODEL --> API
+
+    subgraph STREAM["📡 Streaming"]
+        PROD["Kafka producer"]
+        RAWT{{"lab.results.raw"}}
+        CONS["Consumer"]
+        PRED["predictions"]
+        DLQ{{"DLQ"}}
+        PROD --> RAWT --> CONS
+        CONS --> PRED
+        CONS --> DLQ
+    end
+    FEAT --> PROD
+    CONS --> FS
+    CONS --> RDS
+
+    subgraph OBS["📊 Мониторинг"]
+        PROM["Prometheus"] --> GRAF["Grafana"]
+    end
+    CONS --> PROM
+    API -.-> PROM
 ```
-rheuma-dx/
-├── README.md, Makefile, make.ps1, pyproject.toml, requirements*.txt
-├── .env.example, .gitignore, .dockerignore
-├── data/           # raw (не коммитится), processed, samples, reference
-├── sql/            # schema.sql, layers.sql, queries.sql, feature_store.sql
-├── notebooks/      # 01_data_preparation ... 04_final_model (исполнены)
-├── src/
-│   ├── data/       # load_raw, preprocessing, make_dataset, scrape_enrichment
-│   ├── models/     # baseline, experiments, final, predict, thresholding, hypotheses, evaluation
-│   ├── features/   # feature_store (offline Postgres + online Redis), materialize
-│   ├── api/        # FastAPI: main, schemas, deps, metrics
-│   ├── streaming/  # Kafka producer/consumer/topics
-│   ├── utils/      # seeds, logging, io
-│   └── etl_pipeline.py
-├── tests/          # unit + integration (TestClient, реальные Postgres/Redis)
-├── deployment/     # Dockerfile.api, Dockerfile.etl, docker-compose.yml, prometheus/
-├── docs/           # requirements, architecture, experiments, model_card, ab_test_plan,
-│                   # assumptions, data_dictionary, defense_script, report.pdf, presentation.*
-└── artifacts/      # model.joblib + sha256, metrics.json, shap/, figures/, coverage/
+
+<details>
+<summary><b>🔤 Та же схема в ASCII</b></summary>
+
+```text
+Excel ─► raw.patients ─► cleaned.patients ─► features.patient_features
+                                                   │
+                                                   ├─► fs.patient_features ─► Redis
+                                                   │
+                                                   ├─► обучение (LogReg/RF/LGBM/XGB/SVM/MLP)
+                                                   │        └─► artifacts/model.joblib ─► FastAPI ─► UI
+                                                   │
+                                                   └─► Kafka producer ─► lab.results.raw
+                                                              └─► consumer ─► predictions + FS + Redis + DLQ
+                                                                                    │
+                                                                              Prometheus ─► Grafana
 ```
 
-## Быстрый старт
+</details>
 
-Требования: Python 3.11, Docker Desktop (или Docker Engine + Compose), 8 ГБ RAM.
+### Этапы по шагам
 
-### 1. Окружение
+| № | Этап | Что происходит |
+|:-:|---|---|
+| 1 | **Загрузка** | Исходный Excel читается и попадает в PostgreSQL (`raw.patients`) |
+| 2 | **Очистка** | Данные нормализуются и проверяются (`cleaned.patients`) |
+| 3 | **Признаки** | Формируется таблица признаков (`features.patient_features`) |
+| 4 | **Feature store** | Признаки сохраняются офлайн (PostgreSQL, `fs.patient_features`) и онлайн (Redis) |
+| 5 | **Обучение** | Сравниваются LogReg, RF, LightGBM, XGBoost, SVM и MLP; финальная модель сохраняется в `artifacts/model.joblib` |
+| 6 | **Serving** | FastAPI загружает модель (с проверкой целостности) и отдаёт предсказания через REST API и UI |
+| 7 | **Стриминг** | Producer публикует результаты анализов в `lab.results.raw`; consumer считает предсказания и пишет их в БД, feature store и Redis; некорректные события уходят в DLQ |
+| 8 | **Мониторинг** | Prometheus собирает метрики, Grafana их визуализирует |
+
+> [!NOTE]
+> Слои в PostgreSQL: `raw` → `cleaned` → `features` → `enriched` → `predictions` (см. `sql/layers.sql`). Офлайн-хранилище признаков описано в `sql/feature_store.sql`.
+
+---
+
+## 🧰 Технологический стек
+
+| Слой | Инструменты |
+|---|---|
+| 🐍 **Язык и окружение** | Python 3.11, `uv`, venv, `requirements*.txt`, `pyproject.toml` |
+| 📊 **Данные и EDA** | pandas, numpy, openpyxl, scipy, matplotlib, Jupyter Notebook |
+| 🧠 **ML** | scikit-learn, XGBoost, LightGBM, Optuna, SHAP, joblib |
+| 🗄️ **Хранение** | PostgreSQL, Redis, SQLAlchemy, psycopg2 |
+| 📡 **Потоковая обработка** | Apache Kafka (KRaft), kafka-python, Confluent Schema Registry |
+| ⚡ **Serving** | FastAPI, Pydantic v2, Uvicorn, Prometheus Client |
+| 🖥️ **UI** | HTML, CSS, vanilla JavaScript |
+| 📈 **Мониторинг** | Prometheus, Grafana, PSI/KS drift |
+| 🐳 **Контейнеризация** | Docker, Docker Compose |
+| 🧪 **Тесты** | pytest, pytest-cov, coverage.py, Playwright (e2e), httpx |
+| 📝 **Документация** | Markdown, ReportLab (PDF), python-pptx (PPTX) |
+| 🔀 **Версионирование** | Git, GitHub (remote пока не настроен) |
+
+<details>
+<summary><b>📦 Версии зависимостей и роли пакетов</b> (из <code>requirements-lock.txt</code>, создан через <code>uv pip compile requirements.txt</code>)</summary>
+
+<br/>
+
+| Пакет | Версия | Роль |
+|---|---:|---|
+| `pandas` | 3.1.2 | Таблицы, ETL, feature engineering, анализ |
+| `numpy` | 2.4.6 | Числовые массивы, вероятности, bootstrap |
+| `scipy` | 1.17.1 | Wilcoxon, McNemar, KS-тест, распределения |
+| `openpyxl` | 3.1.5 | Чтение исходного Excel |
+| `lxml` | 6.2.1 | Разбор HTML при web-scraping |
+| `scikit-learn` | 1.9.1 | Baseline LogReg, RF/SVM/MLP, Pipeline, метрики, CV, isotonic-калибровка |
+| `lightgbm` | 4.7.0 | Challenger-модель в экспериментах/ансамбле |
+| `xgboost` | 3.2.0 | Финальная модель |
+| `optuna` | 5.1.0 | Подбор гиперпараметров |
+| `shap` | 0.51.0 | Глобальные и локальные объяснения |
+| `sqlalchemy` | 2.1.10 | Доступ к PostgreSQL |
+| `psycopg2-binary` | 2.9.13 | Драйвер PostgreSQL |
+| `redis` | 8.2.0 | Online feature store |
+| `kafka-python` | 3.0.13 | Producer, consumer, admin |
+| `fastapi` | 0.165.2 | REST API |
+| `uvicorn` | 0.55.0 | ASGI-сервер |
+| `pydantic` | 2.14.4 | Валидация запросов и ответов |
+| `httpx` | 0.29.0 | TestClient, клиент Schema Registry, нагрузочный тест |
+| `prometheus-client` | 0.26.0 | Метрики API |
+| `matplotlib` | 3.11.2 | Графики, архитектурная схема, SHAP, калибровка |
+| `python-pptx` | 1.0.2 | Презентация PPTX |
+| `reportlab` | 5.1.3 | PDF-отчёт |
+| `joblib` | 1.6.0 | Сериализация модели |
+| `python-dotenv` | 1.2.4 | Загрузка `.env` |
+
+**Dev-зависимости:** `pytest`, `pytest-cov`, `playwright` 1.65.3 (+ Chromium).
+
+**Docker-образы:** `postgres:16-alpine`, `redis:7-alpine`, `apache/kafka:3.9.0`, `confluentinc/cp-schema-registry:7.7.1`, `prom/prometheus:v2.55.1`, `grafana/grafana:11.3.0`.
+
+</details>
+
+---
+
+## 🚀 Быстрый старт
+
+Все команды выполняются **из корня проекта** в **PowerShell**.
+
+**Что понадобится заранее:**
+
+- Python 3.11 и [`uv`](https://docs.astral.sh/uv/)
+- Docker и Docker Compose
+- исходный Excel-файл с данными (в репозитории он **не хранится**)
+
+| Шаг | Что делаем | Результат |
+|:-:|---|---|
+| 1️⃣ | [Окружение](#1️⃣-окружение) | Готовое виртуальное окружение и `.env` |
+| 2️⃣ | [Инфраструктура](#2️⃣-инфраструктура-docker) | Запущены PostgreSQL, Redis, Kafka |
+| 3️⃣ | [Данные и ETL](#3️⃣-данные-и-etl) | Заполненные БД, feature store и выборки |
+| 4️⃣ | [Обучение](#4️⃣-обучение-модели) | Модель в `artifacts/` |
+| 5️⃣ | [API и UI](#5️⃣-api-и-веб-интерфейс) | Работающий сервис на порту `8000` |
+| 6️⃣ | [Тесты](#6️⃣-тесты) | Проверка, что всё работает |
+
+### 1️⃣ Окружение
+
+Создаём виртуальное окружение через `uv`, устанавливаем зависимости (рабочие и для разработки) и копируем шаблон настроек.
 
 ```powershell
-# Windows PowerShell (uv установлен)
 uv venv --python 3.11 .venv
 uv pip install --python .venv\Scripts\python.exe -r requirements.txt -r requirements-dev.txt
 Copy-Item .env.example .env
 ```
 
-```bash
-# Linux / macOS
-python -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt -r requirements-dev.txt
-cp .env.example .env
-```
+> [!TIP]
+> В окружении, созданном через `uv`, **нет `pip`**. Устанавливайте пакеты так: `uv pip install --python .venv\Scripts\python.exe <пакет>`.
 
-> `make` доступен на Unix; на Windows без make используйте `.\make.ps1 <target>` или команды ниже.
+### 2️⃣ Инфраструктура (Docker)
 
-### 2. Инфраструктура (Postgres, Redis, Kafka)
+Поднимаем PostgreSQL, Redis и Kafka. Schema Registry и мониторинг включаются отдельно — через compose-профили.
 
 ```powershell
+# обязательное: база данных, кэш, брокер сообщений
 docker compose -f deployment/docker-compose.yml up -d postgres redis kafka kafka-init
+
+# опционально: Schema Registry
+docker compose -f deployment/docker-compose.yml --profile schema up -d schema-registry
+
+# опционально: мониторинг (Prometheus + Grafana)
+docker compose -f deployment/docker-compose.yml --profile monitoring up -d prometheus grafana
 ```
 
-> На этой машине порт 5432 занят нативным PostgreSQL 18, поэтому контейнер проброшен на **5433** (см. `.env.example`).
+### 3️⃣ Данные и ETL
 
-### 3. Данные и ETL
+Сначала положите исходный Excel в `data/raw/`. Команды ниже загрузят данные, построят слои в PostgreSQL, заполнят feature store и подготовят обучающие выборки.
 
 ```powershell
 $env:PYTHONPATH='.'
-.venv\Scripts\python.exe -m src.data.load_raw          # Excel -> raw.patients
-.venv\Scripts\python.exe -m src.etl_pipeline --init    # raw -> cleaned -> features -> enriched -> fs
-.venv\Scripts\python.exe -m src.features.materialize   # offline -> Redis
+.venv\Scripts\python.exe -m src.data.load_raw          # загрузка исходного Excel
+.venv\Scripts\python.exe -m src.etl_pipeline --init    # инициализация ETL и слоёв БД
+.venv\Scripts\python.exe -m src.features.materialize   # материализация feature store
+.venv\Scripts\python.exe -m src.data.make_dataset      # train/val/test в data/processed
 ```
 
-### 4. Подготовка сплитов и обучение
+### 4️⃣ Обучение модели
+
+Последовательность: baseline → эксперименты → финальная модель → улучшения → постобработка.
 
 ```powershell
-.venv\Scripts\python.exe -m src.data.make_dataset
-.venv\Scripts\python.exe -m src.models.train_baseline
-.venv\Scripts\python.exe -m src.models.train_experiments   # ~15 мин, Optuna
-.venv\Scripts\python.exe -m src.models.train_final
-.venv\Scripts\python.exe -m src.models.hypotheses
+.venv\Scripts\python.exe -m src.models.train_baseline          # базовая модель
+.venv\Scripts\python.exe -m src.models.train_experiments       # сравнение алгоритмов (Optuna + CV)
+.venv\Scripts\python.exe -m src.models.train_final             # финальная модель
+.venv\Scripts\python.exe -m src.models.improve_final           # улучшения
+.venv\Scripts\python.exe -m src.models.postprocessing --apply  # постобработка
 ```
 
-### 5. API
+> [!NOTE]
+> Полный цикл обучения выполняется долго. Результат сохраняется в `artifacts/`, включая `model.joblib`.
+
+### 5️⃣ API и веб-интерфейс
+
+Запустите API в Docker или локально через Uvicorn (порт `8000`). Исходники UI лежат в `src/api/static/`.
 
 ```powershell
+# вариант 1: в Docker
+docker compose -f deployment/docker-compose.yml up -d --build api
+
+# вариант 2: локально
 .venv\Scripts\python.exe -m uvicorn src.api.main:app --port 8000
 ```
 
-Swagger: <http://127.0.0.1:8000/docs> · метрики: <http://127.0.0.1:8000/metrics> · health: <http://127.0.0.1:8000/health>
-
-```bash
-curl -X POST http://127.0.0.1:8000/predict \
-  -H "Content-Type: application/json" \
-  --data-binary "@data/samples/patient_example.json"
-```
-
-```json
-{
-  "predicted_class": "rheumatoid_arthritis",
-  "predicted_disease": "Rheumatoid Arthritis",
-  "probability": 0.7654,
-  "triage_class": "rheumatoid_arthritis",
-  "top3": [
-    {"class_id": "rheumatoid_arthritis", "disease": "Rheumatoid Arthritis", "probability": 0.7654},
-    {"class_id": "ankylosing_spondylitis", "disease": "Ankylosing Spondylitis", "probability": 0.2319},
-    {"class_id": "psoriatic_arthritis", "disease": "Psoriatic Arthritis", "probability": 0.0012}
-  ],
-  "urgent": true,
-  "urgent_reason": "high model confidence 0.77 for Rheumatoid Arthritis",
-  "shap_top_features": [
-    {"feature": "rf", "value": 34.2, "shap_value": 0.647, "direction": "increases"},
-    {"feature": "anti_ccp", "value": 29.9, "shap_value": 0.4933, "direction": "increases"},
-    {"feature": "esr", "value": 39.0, "shap_value": 0.2333, "direction": "increases"},
-    {"feature": "hla_b27", "value": 1.0, "shap_value": -0.2275, "direction": "decreases"},
-    {"feature": "rf_ccp_ratio", "value": 1.107, "shap_value": 0.122, "direction": "increases"}
-  ],
-  "model_version": "1.0.0",
-  "latency_ms": 22.03,
-  "request_id": "ecd4b3be-a180-4edb-9f8e-4f2bf0ecbce4"
-}
-```
-
-### 6. Тесты
+### 6️⃣ Тесты
 
 ```powershell
-.venv\Scripts\python.exe -m pytest --cov=src --cov-report=html:artifacts/coverage
+$env:RUN_INTEGRATION='1'; $env:RUN_E2E='1'
+.venv\Scripts\python.exe -m pytest --cov=src
 ```
 
-Покрытие: **75%** (порог 60%), 107 тестов. Интеграционные тесты с реальными Postgres/Redis:
+Подробности — в разделе [Тестирование](#-тестирование).
+
+<details>
+<summary><b>🛠️ Дополнительные команды: аналитика, мониторинг, упаковка</b></summary>
 
 ```powershell
-$env:RUN_INTEGRATION='1'; .venv\Scripts\python.exe -m pytest tests/integration/test_feature_store_db.py
+# Аналитика и эксперименты
+.venv\Scripts\python.exe -m src.models.ab_test                      # A/B-сравнение моделей
+.venv\Scripts\python.exe -m src.ab.shadow --simulate                # симуляция shadow A/B
+.venv\Scripts\python.exe -m src.models.rare_experiment --trials 20  # эксперимент с редкими классами
+
+# Мониторинг и БД
+.venv\Scripts\python.exe -m src.monitoring.drift                    # дрейф данных (PSI/KS)
+.venv\Scripts\python.exe -m src.monitoring.kafka_lag                # лаг consumer'а Kafka
+.venv\Scripts\python.exe -m src.db.migrate --status                 # статус миграций
+.venv\Scripts\python.exe scripts\load_test.py --requests 50 --concurrency 5   # нагрузочный тест
+
+# Упаковка и документы
+.venv\Scripts\python.exe scripts\build_manifest.py                  # манифест артефактов
+.venv\Scripts\python.exe scripts\package_release.py                 # сборка релиза
+.venv\Scripts\python.exe scripts\build_report.py                    # PDF-отчёт
+.venv\Scripts\python.exe scripts\build_slides.py                    # презентация PPTX
 ```
 
-### 7. Streaming
+</details>
 
-```powershell
-.venv\Scripts\python.exe -m src.streaming.producer --limit 50
-.venv\Scripts\python.exe -m src.streaming.consumer --max-messages 50
+---
+
+## 📁 Структура проекта
+
+```text
+Проект по умолчанию/
+├── README.md                    # обзор, метрики, быстрый старт
+├── pyproject.toml               # пакет, настройки pytest/ruff/black/coverage
+├── requirements.txt             # runtime-зависимости
+├── requirements-dev.txt         # pytest, coverage, playwright
+├── requirements-lock.txt        # зафиксированные версии
+├── .env.example                 # шаблон переменных окружения
+├── .gitignore / .gitattributes
+│
+├── data/
+│   ├── raw/                     # исходный Excel (не коммитится)
+│   ├── processed/               # train/val/test, prepared (генерируется)
+│   ├── samples/                 # пример запроса к API
+│   └── reference/               # справочник антител + scraped enrichment
+│
+├── sql/
+│   ├── schema.sql               # схемы
+│   ├── layers.sql               # raw/cleaned/features/enriched/predictions
+│   ├── feature_store.sql        # офлайн-хранилище и SQL-функции
+│   ├── queries.sql              # аналитические запросы
+│   └── migrations/              # версионируемые миграции
+│
+├── notebooks/                   # 01_data_preparation … 04_final_model
+│
+├── src/
+│   ├── data/                    # load_raw, preprocessing, make_dataset, scraping, contracts
+│   ├── models/                  # baseline, experiments, final, improve, predict, ab_test, conformal…
+│   ├── features/                # feature_store, materialize
+│   ├── api/                     # main, schemas, deps, metrics, static/ (UI)
+│   ├── streaming/               # producer, consumer, topics, schemas, schema_registry
+│   ├── monitoring/              # drift, kafka_lag
+│   ├── ab/                      # shadow A/B, последовательный анализ
+│   ├── db/                      # запуск миграций
+│   ├── utils/                   # io, logging, seeds, artifacts
+│   └── etl_pipeline.py          # ETL-пайплайн
+│
+├── tests/
+│   ├── unit/                    # быстрые unit-тесты
+│   ├── integration/             # API, Postgres/Redis, Kafka, миграции
+│   └── e2e/                     # Playwright-тесты UI
+│
+├── deployment/
+│   ├── Dockerfile.api           # образ API
+│   ├── Dockerfile.etl           # образ ETL
+│   ├── docker-compose.yml       # вся инфраструктура
+│   ├── prometheus/              # prometheus.yml + alerts.yml
+│   └── grafana/                 # provisioning + JSON дашбордов
+│
+├── schemas/                     # JSON Schema событий
+├── scripts/                     # build_report, build_slides, load_test, manifest, release
+├── artifacts/                   # model.joblib, метрики, аудиты, манифест
+└── docs/                        # требования, архитектура, model card, отчёты
 ```
 
-Проверено: 50 событий → 50 уникальных `event_id` в `predictions.patient_predictions`, lag consumer group = 0, значения записаны в Redis. Или через compose: `docker compose -f deployment/docker-compose.yml --profile streaming up --build producer consumer`.
+---
 
-### 8. Отчёт и презентация
+## ⚙️ Переменные окружения
 
-```powershell
-.venv\Scripts\python.exe scripts/build_report.py     # docs/report.pdf (9 стр.)
-.venv\Scripts\python.exe scripts/build_slides.py     # docs/presentation.pptx / .pdf (15 слайдов)
-```
+Скопируйте `.env.example` в `.env` и при необходимости измените значения. Полный список — в `.env.example`.
 
-## Docker Compose
+<details open>
+<summary><b>🔑 Ключевые переменные</b></summary>
 
-Файл: `deployment/docker-compose.yml`.
+<br/>
 
-| Сервис | Назначение | Профиль |
+| Переменная | Назначение | По умолчанию |
 |---|---|---|
-| `postgres` | слои данных, feature store, предсказания | default |
-| `redis` | online feature store | default |
-| `kafka`, `kafka-init` | KRaft-брокер и создание топиков | default |
-| `api` | FastAPI | default |
-| `etl` | прогон ETL | `etl` |
-| `producer`, `consumer` | потоковая обработка | `streaming` |
-| `prometheus` | сбор метрик | `monitoring` |
+| `DATABASE_URL` | Подключение к PostgreSQL | `postgresql+psycopg2://rheuma:rheuma@localhost:5433/rheuma` |
+| `REDIS_URL` | Подключение к Redis | `redis://localhost:6379/0` |
+| `KAFKA_BOOTSTRAP_SERVERS` | Адреса брокеров Kafka | `localhost:9092` |
+| `KAFKA_TOPIC_RAW` | Топик исходных событий | `lab.results.raw` |
+| `KAFKA_TOPIC_FEATURES` | Топик признаков | `lab.results.features` |
+| `KAFKA_TOPIC_PREDICTIONS` | Топик предсказаний | `predictions` |
+| `KAFKA_TOPIC_DLQ` | Dead-letter топик | `lab.results.dlq` |
+| `KAFKA_CONSUMER_GROUP` | Consumer group | `rheuma-consumer` |
+| `SCHEMA_REGISTRY_URL` | Адрес Schema Registry | не задан (используются локальные схемы) |
+| `MODEL_PATH` | Путь к файлу модели | `artifacts/model.joblib` |
+| `RAW_DATA_PATH` | Путь к исходному Excel | `data/raw/...xlsx` |
+| `RANDOM_SEED` | Seed для воспроизводимости | `42` |
+| `OPTUNA_TRIALS` | Число trials в Optuna | `10` |
+| `N_CV_FOLDS` | Число фолдов кросс-валидации | `5` |
+| `LOG_LEVEL` | Уровень логирования | `INFO` |
+
+</details>
+
+---
+
+## 🧠 Важно знать о модели и данных
+
+> [!IMPORTANT]
+> Прочитайте этот блок **до** внесения изменений в модель, данные или API.
+
+| № | О чём речь | Что нужно знать |
+|:-:|---|---|
+| 1 | **Два разных «диагноза»** | `predicted_class` — argmax для отображения, `triage_class` — результат порогового правила для recall и urgent. Не путайте при доработке |
+| 2 | **Порядок классов зафиксирован** | Он задан в `CLASS_ORDER` и используется в данных, SQL, модели и API |
+| 3 | **Целостность модели** | `model.sha256` проверяется при загрузке. После любого изменения `model.joblib` обновите этот sidecar-файл |
+| 4 | **Тестовая выборка уже использована** | Она применялась для финальной оценки и A/B. Для новых решений лучше завести новую отложенную выборку |
+| 5 | **Сырые данные не коммитятся** | Положите Excel-файл в `data/raw/` самостоятельно |
+| 6 | **Датасет обрезан по диапазонам** | В публичной версии CRP ≤ 30 и ESR ≤ 49, поэтому экстраполяция за эти пределы не валидирована |
+| 7 | **Один центр — Багдад** | Внешняя валидация пока не проведена |
+
+<details>
+<summary><b>🔧 Практические замечания по окружению</b></summary>
+
+<br/>
+
+- В venv нет `pip` (окружение создано через `uv`): используйте `uv pip ... --python .venv\Scripts\python.exe`.
+- Playwright и Chromium входят в dev-зависимости; для e2e-тестов нужен **запущенный API** и `RUN_E2E=1`.
+- **Docker обязателен** для PostgreSQL, Redis и Kafka; без него интеграционные тесты пропускаются.
+
+</details>
+
+---
+
+## 🧪 Тестирование
+
+| Уровень | Где лежит | Как запустить |
+|---|---|---|
+| ⚡ **Unit** | `tests/unit/` | `pytest` — запускаются по умолчанию, быстрые |
+| 🔗 **Интеграционные** | `tests/integration/` | `RUN_INTEGRATION=1`; нужен Docker (Postgres, Redis, Kafka), иначе тесты пропускаются |
+| 🖥️ **E2E (UI)** | `tests/e2e/` | `RUN_E2E=1`; нужны запущенный API и Playwright + Chromium |
 
 ```powershell
-docker compose -f deployment/docker-compose.yml up -d --build api
-docker compose -f deployment/docker-compose.yml --profile monitoring up -d prometheus
-docker compose -f deployment/docker-compose.yml --profile etl run --rm etl
+# Только unit-тесты
+.venv\Scripts\python.exe -m pytest
+
+# Все тесты с отчётом о покрытии
+$env:RUN_INTEGRATION='1'; $env:RUN_E2E='1'
+.venv\Scripts\python.exe -m pytest --cov=src
 ```
 
-## Документация
+Интеграционные тесты API находятся в `tests/integration/test_api.py`.
 
-| Документ | Содержание |
+---
+
+## 📚 Документация и артефакты
+
+| Путь | Что там искать |
 |---|---|
-| [docs/requirements.md](docs/requirements.md) | FR/NFR, ML- и бизнес-метрики, матрица рисков |
-| [docs/architecture.md](docs/architecture.md) | Компоненты, поток данных, ADR |
-| [docs/data_dictionary.md](docs/data_dictionary.md) | Описание всех признаков, классов, производных |
-| [docs/experiments.md](docs/experiments.md) | Гипотезы H1–H4, сравнение алгоритмов, импутации |
-| [docs/model_card.md](docs/model_card.md) | Назначение, метрики, fairness, ограничения |
-| [docs/ab_test_plan.md](docs/ab_test_plan.md) | A/B-методология, McNemar, stopping rules |
-| [docs/assumptions.md](docs/assumptions.md) | Допущения и отклонения |
-| [docs/defense_script.md](docs/defense_script.md) | 7-минутная речь + Q&A |
-| [docs/report.pdf](docs/report.pdf) | Итоговый отчёт (9 стр.) |
-| [docs/presentation.pdf](docs/presentation.pdf) | Презентация (15 слайдов) |
-| [docs/compliance_checklist.md](docs/compliance_checklist.md) | Соответствие всем блокам задания |
+| 📖 `docs/` | Требования, архитектура, `model_card.md`, `experiments.md`, `report.md`, `defense_script.md`, `presentation.md`, `compliance_checklist.md` |
+| 📦 `artifacts/` | `model.joblib` (и `model.sha256`), метрики в JSON, аудиты, манифест, `error_examples.csv`, `shap/` |
+| 📓 `notebooks/` | Ноутбуки `01_data_preparation` … `04_final_model` — исследование данных и разработка модели |
+| 🛠️ `scripts/` | Сборка отчёта и презентации, нагрузочный тест, манифест, упаковка релиза |
+| 🗄️ `sql/` | Схемы, слои данных, feature store, аналитические запросы, миграции |
+| 📨 `schemas/` | JSON Schema событий для Kafka |
+| 🐳 `deployment/` | Dockerfile'ы, `docker-compose.yml`, конфигурация Prometheus и Grafana |
 
-## Ограничения
+<details>
+<summary><b>🧭 Как использовать проект под свои цели</b></summary>
 
-- Один центр, внешняя валидация не проводилась.
-- Возможная **циркулярность разметки**: антитела почти детерминированно соответствуют классам, у Control HLA-B27 положителен в 54.5% случаев. Высокие метрики могут отражать артефакты датасета, а не клиническую силу.
-- Recall анкилозирующего спондилита 0.696 ниже целевых 0.75 (top-3 recall для АС = 1.000); precision редкого реактивного артрита 0.617.
-- Fairness строго по max (0.111 / 0.120) не выполнена; macro-версия (0.060 / 0.077) в пределах 0.10, bootstrap-CI широкие. Групповые пороги по полу требуют юридической и этической проверки.
-- Публичная версия числовых значений обрезана по диапазону → экстраполяция не проверена.
-- Это CDSS-прототип, не медицинское изделие; нет проспективного A/B и сертификации.
+<br/>
 
-## Воспроизводимость
+| Цель | Что использовать |
+|---|---|
+| Переобучить / улучшить модель | `src/models/train_final.py`, `improve_final.py`, `postprocessing.py`; данные в `data/processed` |
+| Проверить гипотезу | `src/models/hypotheses.py`, `docs/experiments.md` |
+| Добавить новый признак | `src/data/preprocessing.py` → `sql/layers.sql` → переобучение |
+| Сравнить алгоритмы | `src/models/train_experiments.py` (`OPTUNA_TRIALS`, `N_CV_FOLDS`) |
+| Понять ошибки модели | `artifacts/error_examples.csv`, `docs/experiments.md`, SHAP в `artifacts/shap` |
+| Расширить API | `src/api/main.py`, `schemas.py`, `deps.py`; тесты в `tests/integration/test_api.py` |
+| Изменить UI | `src/api/static/index.html`, `css/app.css`, `js/app.js`, `js/i18n.js` |
+| Добавить мониторинг | `src/monitoring/`, `deployment/prometheus/`, `deployment/grafana/` |
+| Работать с Kafka | `src/streaming/`; схемы в `schemas/`; registry в compose-профиле `schema` |
+| Развернуть проект | `deployment/docker-compose.yml`, `Dockerfile.api`, `Dockerfile.etl` |
+| Изучить данные | `notebooks/01_data_preparation.ipynb` |
+| Написать статью / отчёт | `docs/report.md`, `artifacts/*.json`, `docs/model_card.md` |
+| Подготовить защиту | `docs/defense_script.md`, `docs/presentation.md`, `docs/compliance_checklist.md` |
 
-- Seed 42 во всех скриптах (`src/utils/seeds.py`).
-- `requirements-lock.txt` фиксирует версии зависимостей.
-- SHA-256 исходного датасета хранится в метаданных модели, SHA-256 модели — в `artifacts/model.sha256`.
-- Сплиты стратифицированы и сохраняются в `data/processed/`.
-- Повторный ETL идемпотентен; повторный streaming дедуплицируется по `event_id`.
+</details>
 
-## Лицензия и цитирование
+---
 
-Датасет распространяется под CC0 1.0. Код проекта создан в учебных целях.
+## 🗺️ Ограничения и планы
 
-```bibtex
-@article{mahdi2025rheumatic,
-  title   = {Diagnosis of Rheumatic and Autoimmune Diseases Dataset},
-  author  = {Mahdi, M. F. and Jahani, A. and Abd, D. H.},
-  journal = {Data in Brief},
-  volume  = {60},
-  pages   = {111623},
-  year    = {2025},
-  doi     = {10.1016/j.dib.2025.111623}
-}
-```
+**Известные ограничения**
+
+- ❌ **Внешняя валидация не проведена** — все данные получены из одного центра (Багдад).
+- ❌ **Экстраполяция не валидирована** — публичный датасет обрезан по диапазонам (CRP ≤ 30, ESR ≤ 49).
+- ⚠️ **Тестовая выборка уже использовалась** для финальной оценки и A/B — для новых решений нужна свежая отложенная выборка.
+- ⚠️ **Git remote ещё не настроен** — статус CI и публикация релизов пока не определены (TBD).
+
+**Планы развития**
+
+<!-- TODO: добавить запланированные этапы -->
+TBD
+
+---
+
+## 📄 Лицензия и контакты
+
+| | |
+|---|---|
+| **Лицензия** | <!-- TODO: указать лицензию --> TBD |
+| **Автор / контакты** | <!-- TODO: имя, e-mail, GitHub / LinkedIn --> TBD |
+
+<div align="center">
+
+<sub>rheuma-dx · модель v1.2.0 · Python 3.11 · исследовательский прототип</sub>
+
+</div>

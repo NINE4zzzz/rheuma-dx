@@ -14,16 +14,18 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import uuid
 from datetime import datetime, timezone
 
 from dotenv import load_dotenv
-from kafka import KafkaConsumer, KafkaProducer
+from kafka import KafkaConsumer, KafkaProducer, TopicPartition
+from kafka.structs import OffsetAndMetadata
 from sqlalchemy import text
 from sqlalchemy.engine import Engine
 
 from src.api.deps import get_model_service
 from src.data.load_raw import get_engine
-from src.streaming import topics
+from src.streaming import schemas, topics
 from src.utils.logging import get_logger
 
 logger = get_logger(__name__)
@@ -32,7 +34,7 @@ MAX_ATTEMPTS = 3
 
 def handle_event(event: dict, service, engine: Engine, redis_client=None) -> dict:
     """Predict one event and persist prediction + features atomically in Postgres."""
-    result = service.predict_patient(event["features"])
+    result = service.predict_feature_vector(event["features"])
     event_id = event["event_id"]
     patient_id = event["patient_id"]
     occurred_at = event.get("occurred_at") or datetime.now(timezone.utc).isoformat()
@@ -97,8 +99,19 @@ def run(
     redis_client=None,
     service=None,
     engine: Engine | None = None,
+    commit_every: int = 1,
+    transactional: bool = False,
+    transactional_id: str | None = None,
 ) -> int:
-    """Consume events until ``max_messages`` have been committed (or forever)."""
+    """Consume events until ``max_messages`` have been committed (or forever).
+
+    Offsets are committed every ``commit_every`` successfully persisted events;
+    a crash in between re-delivers the batch, which is safe because writes are
+    idempotent.  With ``transactional`` the offset commit is sent through a
+    transactional producer (``read_committed`` consumers see a consistent
+    position); database writes remain outside that transaction and rely on
+    idempotency.
+    """
     bootstrap = bootstrap or topics.bootstrap_servers()
     engine = engine or get_engine()
     service = service or get_model_service()
@@ -108,6 +121,7 @@ def run(
         group_id=topics.consumer_group(),
         enable_auto_commit=False,
         auto_offset_reset="earliest",
+        isolation_level="read_committed" if transactional else "read_uncommitted",
         value_deserializer=lambda v: json.loads(v.decode("utf-8")),
         max_poll_records=20,
     )
@@ -116,15 +130,41 @@ def run(
         value_serializer=lambda v: json.dumps(v, default=str).encode("utf-8"),
         key_serializer=lambda k: str(k).encode("utf-8"),
     )
+    tx_producer = None
+    if transactional:
+        tx_producer = KafkaProducer(
+            bootstrap_servers=bootstrap,
+            transactional_id=transactional_id or f"rheuma-tx-{uuid.uuid4().hex[:8]}",
+            enable_idempotence=True,
+            acks="all",
+        )
+        tx_producer.init_transactions()
     processed = 0
     try:
         for message in consumer:
             event = message.value
+            schema_errors = schemas.validate_event(event, "lab-results-value")
+            if schema_errors:
+                dead_letter(dlq, event, ValueError("; ".join(schema_errors)))
+                consumer.commit()
+                logger.error("event rejected by schema: %s", schema_errors)
+                continue
             for attempt in range(1, MAX_ATTEMPTS + 1):
                 try:
+                    if tx_producer is not None:
+                        tx_producer.begin_transaction()
                     handle_event(event, service, engine, redis_client)
-                    consumer.commit()
+                    if tx_producer is not None:
+                        offsets = {
+                            TopicPartition(message.topic, message.partition): OffsetAndMetadata(
+                                message.offset + 1
+                            )
+                        }
+                        tx_producer.send_offsets_to_transaction(offsets, consumer.group_metadata())
+                        tx_producer.commit_transaction()
                     processed += 1
+                    if tx_producer is None and (commit_every <= 1 or processed % commit_every == 0):
+                        consumer.commit()
                     logger.info(
                         "processed event_id=%s patient=%s (%d)",
                         event.get("event_id"),
@@ -133,6 +173,11 @@ def run(
                     )
                     break
                 except Exception as exc:  # noqa: BLE001
+                    if tx_producer is not None:
+                        try:
+                            tx_producer.abort_transaction()
+                        except Exception:  # noqa: BLE001 - best effort abort
+                            pass
                     logger.warning("attempt %d/%d failed: %s", attempt, MAX_ATTEMPTS, exc)
                     if attempt == MAX_ATTEMPTS:
                         dead_letter(dlq, event, exc)
@@ -141,6 +186,10 @@ def run(
             if max_messages and processed >= max_messages:
                 break
     finally:
+        if tx_producer is not None:
+            tx_producer.close()
+        elif processed % max(commit_every, 1) != 0:
+            consumer.commit()
         consumer.close()
         dlq.close()
     return processed
@@ -149,6 +198,9 @@ def run(
 def main() -> None:
     parser = argparse.ArgumentParser(description="Consume lab results and persist predictions")
     parser.add_argument("--max-messages", type=int, default=None)
+    parser.add_argument("--commit-every", type=int, default=1)
+    parser.add_argument("--transactional", action="store_true")
+    parser.add_argument("--transactional-id", default=None)
     args = parser.parse_args()
     load_dotenv()
     redis_client = None
@@ -160,7 +212,13 @@ def main() -> None:
     except Exception:  # noqa: BLE001
         logger.warning("Redis unavailable; continuing with Postgres only")
         redis_client = None
-    n = run(max_messages=args.max_messages, redis_client=redis_client)
+    n = run(
+        max_messages=args.max_messages,
+        redis_client=redis_client,
+        commit_every=args.commit_every,
+        transactional=args.transactional,
+        transactional_id=args.transactional_id,
+    )
     logger.info("Consumer finished after %d messages", n)
 
 

@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rheuma-dx.local/schemas/dlq-envelope-v1.json",
+  "title": "DeadLetterEnvelope",
+  "description": "A failed streaming event plus the processing error.",
+  "type": "object",
+  "additionalProperties": true,
+  "required": ["event_id", "error", "failed_at"],
+  "properties": {
+    "event_id": { "type": "string" },
+    "patient_id": { "type": "string" },
+    "error": { "type": "string" },
+    "failed_at": { "type": "string" }
+  }
+}

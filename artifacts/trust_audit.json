@@ -1,0 +1,1176 @@
+{
+  "generated_at": "2026-12-10T19:51:48.828695+00:00",
+  "model_version": "1.2.0",
+  "n_train": 8459,
+  "n_val": 1813,
+  "n_test": 1813,
+  "circularity_ablation": {
+    "full": {
+      "n_features": 21,
+      "val": {
+        "n_samples": 1813,
+        "accuracy": 0.858246001103144,
+        "macro_precision": 0.8810969994101505,
+        "macro_recall": 0.8347677896974036,
+        "macro_f1": 0.8491534530186484,
+        "macro_fpr_ovr": 0.02488637565397336,
+        "control_fpr": 0.00826972010178117,
+        "top3_hit_rate": 0.9994484280198566,
+        "macro_top3_recall": 0.9981684981684982,
+        "per_class": {
+          "rheumatoid_arthritis": {
+            "recall": 0.9672131147540983,
+            "precision": 0.8162055335968379,
+            "f1": 0.8853161843515541,
+            "fpr_ovr": 0.0670995670995671,
+            "support": 427,
+            "top3_recall": 1.0
+          },
+          "ankylosing_spondylitis": {
+            "recall": 0.6112852664576802,
+            "precision": 0.7926829268292683,
+            "f1": 0.6902654867256637,
+            "fpr_ovr": 0.03413654618473896,
+            "support": 319,
+            "top3_recall": 1.0
+          },
+          "sjogren_syndrome": {
+            "recall": 0.9748201438848921,
+            "precision": 0.846875,
+            "f1": 0.9063545150501674,
+            "fpr_ovr": 0.031921824104234525,
+            "support": 278,
+            "top3_recall": 1.0
+          },
+          "psoriatic_arthritis": {
+            "recall": 0.898876404494382,
+            "precision": 0.8333333333333334,
+            "f1": 0.8648648648648649,
+            "fpr_ovr": 0.031047865459249677,
+            "support": 267,
+            "top3_recall": 1.0
+          },
+          "systemic_lupus_erythematosus": {
+            "recall": 0.9704433497536946,
+            "precision": 1.0,
+            "f1": 0.985,
+            "fpr_ovr": 0.0,
+            "support": 203,
+            "top3_recall": 1.0
+          },
+          "reactive_arthritis": {
+            "recall": 0.6282051282051282,
+            "precision": 0.9423076923076923,
+            "f1": 0.7538461538461538,
+            "fpr_ovr": 0.001729106628242075,
+            "support": 78,
+            "top3_recall": 0.9871794871794872
+          },
+          "control": {
+            "recall": 0.7925311203319502,
+            "precision": 0.9362745098039216,
+            "f1": 0.8584269662921347,
+            "fpr_ovr": 0.00826972010178117,
+            "support": 241,
+            "top3_recall": 1.0
+          }
+        },
+        "confusion_matrix": [
+          [
+            413,
+            12,
+            0,
+            2,
+            0,
+            0,
+            0
+          ],
+          [
+            76,
+            195,
+            1,
+            42,
+            0,
+            3,
+            2
+          ],
+          [
+            1,
+            0,
+            271,
+            0,
+            0,
+            0,
+            6
+          ],
+          [
+            3,
+            24,
+            0,
+            240,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            1,
+            0,
+            197,
+            0,
+            5
+          ],
+          [
+            13,
+            15,
+            0,
+            1,
+            0,
+            49,
+            0
+          ],
+          [
+            0,
+            0,
+            47,
+            3,
+            0,
+            0,
+            191
+          ]
+        ]
+      },
+      "test": {
+        "n_samples": 1813,
+        "accuracy": 0.8587975730832874,
+        "macro_precision": 0.8845763178112341,
+        "macro_recall": 0.8385582456071579,
+        "macro_f1": 0.8534277957478957,
+        "macro_fpr_ovr": 0.024938564284092656,
+        "control_fpr": 0.015267175572519083,
+        "top3_hit_rate": 0.9994484280198566,
+        "macro_top3_recall": 0.9996654399464704,
+        "per_class": {
+          "rheumatoid_arthritis": {
+            "recall": 0.9742388758782201,
+            "precision": 0.7908745247148289,
+            "f1": 0.8730325288562434,
+            "fpr_ovr": 0.07936507936507936,
+            "support": 427,
+            "top3_recall": 0.9976580796252927
+          },
+          "ankylosing_spondylitis": {
+            "recall": 0.5987460815047022,
+            "precision": 0.809322033898305,
+            "f1": 0.6882882882882884,
+            "fpr_ovr": 0.030120481927710843,
+            "support": 319,
+            "top3_recall": 1.0
+          },
+          "sjogren_syndrome": {
+            "recall": 0.9136690647482014,
+            "precision": 0.8788927335640139,
+            "f1": 0.8959435626102293,
+            "fpr_ovr": 0.02280130293159609,
+            "support": 278,
+            "top3_recall": 1.0
+          },
+          "psoriatic_arthritis": {
+            "recall": 0.9029850746268657,
+            "precision": 0.8612099644128114,
+            "f1": 0.8816029143897995,
+            "fpr_ovr": 0.02524271844660194,
+            "support": 268,
+            "top3_recall": 1.0
+          },
+          "systemic_lupus_erythematosus": {
+            "recall": 0.9802955665024631,
+            "precision": 0.995,
+            "f1": 0.9875930521091811,
+            "fpr_ovr": 0.0006211180124223603,
+            "support": 203,
+            "top3_recall": 1.0
+          },
+          "reactive_arthritis": {
+            "recall": 0.6493506493506493,
+            "precision": 0.9615384615384616,
+            "f1": 0.7751937984496124,
+            "fpr_ovr": 0.001152073732718894,
+            "support": 77,
+            "top3_recall": 1.0
+          },
+          "control": {
+            "recall": 0.8506224066390041,
+            "precision": 0.8951965065502183,
+            "f1": 0.8723404255319149,
+            "fpr_ovr": 0.015267175572519083,
+            "support": 241,
+            "top3_recall": 1.0
+          }
+        },
+        "confusion_matrix": [
+          [
+            416,
+            8,
+            0,
+            1,
+            0,
+            1,
+            1
+          ],
+          [
+            94,
+            191,
+            0,
+            33,
+            0,
+            1,
+            0
+          ],
+          [
+            1,
+            0,
+            254,
+            1,
+            1,
+            0,
+            21
+          ],
+          [
+            2,
+            23,
+            0,
+            242,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            3,
+            0,
+            199,
+            0,
+            1
+          ],
+          [
+            13,
+            14,
+            0,
+            0,
+            0,
+            50,
+            0
+          ],
+          [
+            0,
+            0,
+            32,
+            4,
+            0,
+            0,
+            205
+          ]
+        ],
+        "macro_recall_drop_vs_full": 0.0,
+        "as_recall_drop_vs_full": 0.0
+      }
+    },
+    "no_ena_antibodies": {
+      "n_features": 15,
+      "val": {
+        "n_samples": 1813,
+        "accuracy": 0.8290126861555432,
+        "macro_precision": 0.8592754911790234,
+        "macro_recall": 0.8061758887666292,
+        "macro_f1": 0.8179284902640804,
+        "macro_fpr_ovr": 0.029866357669389245,
+        "control_fpr": 0.043256997455470736,
+        "top3_hit_rate": 0.9988968560397132,
+        "macro_top3_recall": 0.9977206701344633,
+        "per_class": {
+          "rheumatoid_arthritis": {
+            "recall": 0.990632318501171,
+            "precision": 0.7862453531598513,
+            "f1": 0.8766839378238344,
+            "fpr_ovr": 0.08297258297258298,
+            "support": 427,
+            "top3_recall": 1.0
+          },
+          "ankylosing_spondylitis": {
+            "recall": 0.5203761755485894,
+            "precision": 0.8469387755102041,
+            "f1": 0.6446601941747574,
+            "fpr_ovr": 0.020080321285140562,
+            "support": 319,
+            "top3_recall": 0.9968652037617555
+          },
+          "sjogren_syndrome": {
+            "recall": 0.7733812949640287,
+            "precision": 0.8669354838709677,
+            "f1": 0.817490494296578,
+            "fpr_ovr": 0.021498371335504887,
+            "support": 278,
+            "top3_recall": 1.0
+          },
+          "psoriatic_arthritis": {
+            "recall": 0.9250936329588015,
+            "precision": 0.7993527508090615,
+            "f1": 0.8576388888888888,
+            "fpr_ovr": 0.040103492884864166,
+            "support": 267,
+            "top3_recall": 1.0
+          },
+          "systemic_lupus_erythematosus": {
+            "recall": 0.9556650246305419,
+            "precision": 1.0,
+            "f1": 0.9773299748110832,
+            "fpr_ovr": 0.0,
+            "support": 203,
+            "top3_recall": 1.0
+          },
+          "reactive_arthritis": {
+            "recall": 0.6025641025641025,
+            "precision": 0.9591836734693877,
+            "f1": 0.7401574803149606,
+            "fpr_ovr": 0.0011527377521613833,
+            "support": 78,
+            "top3_recall": 0.9871794871794872
+          },
+          "control": {
+            "recall": 0.8755186721991701,
+            "precision": 0.7562724014336918,
+            "f1": 0.8115384615384615,
+            "fpr_ovr": 0.043256997455470736,
+            "support": 241,
+            "top3_recall": 1.0
+          }
+        },
+        "confusion_matrix": [
+          [
+            423,
+            2,
+            0,
+            2,
+            0,
+            0,
+            0
+          ],
+          [
+            92,
+            166,
+            2,
+            56,
+            0,
+            2,
+            1
+          ],
+          [
+            1,
+            1,
+            215,
+            0,
+            0,
+            0,
+            61
+          ],
+          [
+            6,
+            13,
+            1,
+            247,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            3,
+            0,
+            194,
+            0,
+            6
+          ],
+          [
+            16,
+            14,
+            0,
+            1,
+            0,
+            47,
+            0
+          ],
+          [
+            0,
+            0,
+            27,
+            3,
+            0,
+            0,
+            211
+          ]
+        ]
+      },
+      "test": {
+        "n_samples": 1813,
+        "accuracy": 0.8295642581356867,
+        "macro_precision": 0.8660880729495631,
+        "macro_recall": 0.813963533118064,
+        "macro_f1": 0.8234876805162761,
+        "macro_fpr_ovr": 0.029824741995865153,
+        "control_fpr": 0.047073791348600506,
+        "top3_hit_rate": 0.9983452840595698,
+        "macro_top3_recall": 0.9971169632012387,
+        "per_class": {
+          "rheumatoid_arthritis": {
+            "recall": 0.990632318501171,
+            "precision": 0.7761467889908257,
+            "f1": 0.8703703703703703,
+            "fpr_ovr": 0.08802308802308802,
+            "support": 427,
+            "top3_recall": 1.0
+          },
+          "ankylosing_spondylitis": {
+            "recall": 0.5015673981191222,
+            "precision": 0.8791208791208791,
+            "f1": 0.6387225548902196,
+            "fpr_ovr": 0.014725568942436412,
+            "support": 319,
+            "top3_recall": 1.0
+          },
+          "sjogren_syndrome": {
+            "recall": 0.7266187050359713,
+            "precision": 0.8744588744588745,
+            "f1": 0.793713163064833,
+            "fpr_ovr": 0.018892508143322474,
+            "support": 278,
+            "top3_recall": 0.9928057553956835
+          },
+          "psoriatic_arthritis": {
+            "recall": 0.9589552238805971,
+            "precision": 0.8081761006289309,
+            "f1": 0.8771331058020478,
+            "fpr_ovr": 0.039482200647249194,
+            "support": 268,
+            "top3_recall": 1.0
+          },
+          "systemic_lupus_erythematosus": {
+            "recall": 0.9655172413793104,
+            "precision": 1.0,
+            "f1": 0.9824561403508771,
+            "fpr_ovr": 0.0,
+            "support": 203,
+            "top3_recall": 1.0
+          },
+          "reactive_arthritis": {
+            "recall": 0.6623376623376623,
+            "precision": 0.9807692307692307,
+            "f1": 0.7906976744186047,
+            "fpr_ovr": 0.000576036866359447,
+            "support": 77,
+            "top3_recall": 0.987012987012987
+          },
+          "control": {
+            "recall": 0.8921161825726142,
+            "precision": 0.7439446366782007,
+            "f1": 0.8113207547169811,
+            "fpr_ovr": 0.047073791348600506,
+            "support": 241,
+            "top3_recall": 1.0
+          }
+        },
+        "confusion_matrix": [
+          [
+            423,
+            1,
+            0,
+            3,
+            0,
+            0,
+            0
+          ],
+          [
+            104,
+            160,
+            2,
+            52,
+            0,
+            1,
+            0
+          ],
+          [
+            1,
+            2,
+            202,
+            1,
+            0,
+            0,
+            72
+          ],
+          [
+            3,
+            7,
+            0,
+            257,
+            0,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            6,
+            0,
+            196,
+            0,
+            1
+          ],
+          [
+            14,
+            12,
+            0,
+            0,
+            0,
+            51,
+            0
+          ],
+          [
+            0,
+            0,
+            21,
+            5,
+            0,
+            0,
+            215
+          ]
+        ],
+        "macro_recall_drop_vs_full": 0.02459471248909384,
+        "as_recall_drop_vs_full": 0.09717868338558
+      }
+    },
+    "no_immunology": {
+      "n_features": 11,
+      "val": {
+        "n_samples": 1813,
+        "accuracy": 0.5482625482625483,
+        "macro_precision": 0.6122035534599058,
+        "macro_recall": 0.5670745776315772,
+        "macro_f1": 0.5724346320444402,
+        "macro_fpr_ovr": 0.07882518380120819,
+        "control_fpr": 0.035623409669211195,
+        "top3_hit_rate": 0.9928295642581357,
+        "macro_top3_recall": 0.9890254798424987,
+        "per_class": {
+          "rheumatoid_arthritis": {
+            "recall": 0.4379391100702576,
+            "precision": 0.4495192307692308,
+            "f1": 0.44365361803084225,
+            "fpr_ovr": 0.16522366522366522,
+            "support": 427,
+            "top3_recall": 1.0
+          },
+          "ankylosing_spondylitis": {
+            "recall": 0.5141065830721003,
+            "precision": 0.4194373401534527,
+            "f1": 0.4619718309859155,
+            "fpr_ovr": 0.15194109772423026,
+            "support": 319,
+            "top3_recall": 0.9937304075235109
+          },
+          "sjogren_syndrome": {
+            "recall": 0.7913669064748201,
+            "precision": 0.5352798053527981,
+            "f1": 0.6386066763425254,
+            "fpr_ovr": 0.1244299674267101,
+            "support": 278,
+            "top3_recall": 0.9928057553956835
+          },
+          "psoriatic_arthritis": {
+            "recall": 0.5093632958801498,
+            "precision": 0.5573770491803278,
+            "f1": 0.5322896281800391,
+            "fpr_ovr": 0.06985769728331177,
+            "support": 267,
+            "top3_recall": 1.0
+          },
+          "systemic_lupus_erythematosus": {
+            "recall": 0.9704433497536946,
+            "precision": 0.9899497487437185,
+            "f1": 0.9800995024875622,
+            "fpr_ovr": 0.0012422360248447205,
+            "support": 203,
+            "top3_recall": 1.0
+          },
+          "reactive_arthritis": {
+            "recall": 0.5512820512820513,
+            "precision": 0.8775510204081632,
+            "f1": 0.6771653543307087,
+            "fpr_ovr": 0.00345821325648415,
+            "support": 78,
+            "top3_recall": 0.9615384615384616
+          },
+          "control": {
+            "recall": 0.1950207468879668,
+            "precision": 0.4563106796116505,
+            "f1": 0.2732558139534884,
+            "fpr_ovr": 0.035623409669211195,
+            "support": 241,
+            "top3_recall": 0.975103734439834
+          }
+        },
+        "confusion_matrix": [
+          [
+            187,
+            152,
+            0,
+            86,
+            0,
+            2,
+            0
+          ],
+          [
+            130,
+            164,
+            0,
+            21,
+            0,
+            4,
+            0
+          ],
+          [
+            3,
+            0,
+            220,
+            0,
+            1,
+            0,
+            54
+          ],
+          [
+            74,
+            57,
+            0,
+            136,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            4,
+            0,
+            197,
+            0,
+            2
+          ],
+          [
+            16,
+            18,
+            0,
+            1,
+            0,
+            43,
+            0
+          ],
+          [
+            6,
+            0,
+            187,
+            0,
+            1,
+            0,
+            47
+          ]
+        ]
+      },
+      "test": {
+        "n_samples": 1813,
+        "accuracy": 0.5526751241036956,
+        "macro_precision": 0.6057217236031712,
+        "macro_recall": 0.5730521871163028,
+        "macro_f1": 0.5777862920838847,
+        "macro_fpr_ovr": 0.07798856132036201,
+        "control_fpr": 0.044529262086514,
+        "top3_hit_rate": 0.9933811362382791,
+        "macro_top3_recall": 0.9908030828044095,
+        "per_class": {
+          "rheumatoid_arthritis": {
+            "recall": 0.5035128805620609,
+            "precision": 0.48863636363636365,
+            "f1": 0.4959630911188005,
+            "fpr_ovr": 0.16233766233766234,
+            "support": 427,
+            "top3_recall": 1.0
+          },
+          "ankylosing_spondylitis": {
+            "recall": 0.45768025078369906,
+            "precision": 0.4022038567493113,
+            "f1": 0.4281524926686217,
+            "fpr_ovr": 0.14524765729585007,
+            "support": 319,
+            "top3_recall": 0.9968652037617555
+          },
+          "sjogren_syndrome": {
+            "recall": 0.7266187050359713,
+            "precision": 0.5012406947890818,
+            "f1": 0.5932452276064611,
+            "fpr_ovr": 0.13094462540716612,
+            "support": 278,
+            "top3_recall": 0.9892086330935251
+          },
+          "psoriatic_arthritis": {
+            "recall": 0.585820895522388,
+            "precision": 0.6356275303643725,
+            "f1": 0.6097087378640775,
+            "fpr_ovr": 0.05825242718446602,
+            "support": 268,
+            "top3_recall": 0.996268656716418
+          },
+          "systemic_lupus_erythematosus": {
+            "recall": 0.9655172413793104,
+            "precision": 1.0,
+            "f1": 0.9824561403508771,
+            "fpr_ovr": 0.0,
+            "support": 203,
+            "top3_recall": 1.0
+          },
+          "reactive_arthritis": {
+            "recall": 0.6103896103896104,
+            "precision": 0.8545454545454545,
+            "f1": 0.712121212121212,
+            "fpr_ovr": 0.004608294930875576,
+            "support": 77,
+            "top3_recall": 0.974025974025974
+          },
+          "control": {
+            "recall": 0.16182572614107885,
+            "precision": 0.3577981651376147,
+            "f1": 0.22285714285714286,
+            "fpr_ovr": 0.044529262086514,
+            "support": 241,
+            "top3_recall": 0.979253112033195
+          }
+        },
+        "confusion_matrix": [
+          [
+            215,
+            143,
+            0,
+            65,
+            0,
+            4,
+            0
+          ],
+          [
+            145,
+            146,
+            0,
+            24,
+            0,
+            4,
+            0
+          ],
+          [
+            8,
+            0,
+            202,
+            0,
+            0,
+            0,
+            68
+          ],
+          [
+            51,
+            60,
+            0,
+            157,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            5,
+            0,
+            196,
+            0,
+            2
+          ],
+          [
+            15,
+            14,
+            0,
+            1,
+            0,
+            47,
+            0
+          ],
+          [
+            6,
+            0,
+            196,
+            0,
+            0,
+            0,
+            39
+          ]
+        ],
+        "macro_recall_drop_vs_full": 0.26550605849085507,
+        "as_recall_drop_vs_full": 0.14106583072100315
+      }
+    },
+    "inflammation_only": {
+      "n_features": 11,
+      "val": {
+        "n_samples": 1813,
+        "accuracy": 0.5482625482625483,
+        "macro_precision": 0.6122035534599058,
+        "macro_recall": 0.5670745776315772,
+        "macro_f1": 0.5724346320444402,
+        "macro_fpr_ovr": 0.07882518380120819,
+        "control_fpr": 0.035623409669211195,
+        "top3_hit_rate": 0.9928295642581357,
+        "macro_top3_recall": 0.9890254798424987,
+        "per_class": {
+          "rheumatoid_arthritis": {
+            "recall": 0.4379391100702576,
+            "precision": 0.4495192307692308,
+            "f1": 0.44365361803084225,
+            "fpr_ovr": 0.16522366522366522,
+            "support": 427,
+            "top3_recall": 1.0
+          },
+          "ankylosing_spondylitis": {
+            "recall": 0.5141065830721003,
+            "precision": 0.4194373401534527,
+            "f1": 0.4619718309859155,
+            "fpr_ovr": 0.15194109772423026,
+            "support": 319,
+            "top3_recall": 0.9937304075235109
+          },
+          "sjogren_syndrome": {
+            "recall": 0.7913669064748201,
+            "precision": 0.5352798053527981,
+            "f1": 0.6386066763425254,
+            "fpr_ovr": 0.1244299674267101,
+            "support": 278,
+            "top3_recall": 0.9928057553956835
+          },
+          "psoriatic_arthritis": {
+            "recall": 0.5093632958801498,
+            "precision": 0.5573770491803278,
+            "f1": 0.5322896281800391,
+            "fpr_ovr": 0.06985769728331177,
+            "support": 267,
+            "top3_recall": 1.0
+          },
+          "systemic_lupus_erythematosus": {
+            "recall": 0.9704433497536946,
+            "precision": 0.9899497487437185,
+            "f1": 0.9800995024875622,
+            "fpr_ovr": 0.0012422360248447205,
+            "support": 203,
+            "top3_recall": 1.0
+          },
+          "reactive_arthritis": {
+            "recall": 0.5512820512820513,
+            "precision": 0.8775510204081632,
+            "f1": 0.6771653543307087,
+            "fpr_ovr": 0.00345821325648415,
+            "support": 78,
+            "top3_recall": 0.9615384615384616
+          },
+          "control": {
+            "recall": 0.1950207468879668,
+            "precision": 0.4563106796116505,
+            "f1": 0.2732558139534884,
+            "fpr_ovr": 0.035623409669211195,
+            "support": 241,
+            "top3_recall": 0.975103734439834
+          }
+        },
+        "confusion_matrix": [
+          [
+            187,
+            152,
+            0,
+            86,
+            0,
+            2,
+            0
+          ],
+          [
+            130,
+            164,
+            0,
+            21,
+            0,
+            4,
+            0
+          ],
+          [
+            3,
+            0,
+            220,
+            0,
+            1,
+            0,
+            54
+          ],
+          [
+            74,
+            57,
+            0,
+            136,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            4,
+            0,
+            197,
+            0,
+            2
+          ],
+          [
+            16,
+            18,
+            0,
+            1,
+            0,
+            43,
+            0
+          ],
+          [
+            6,
+            0,
+            187,
+            0,
+            1,
+            0,
+            47
+          ]
+        ]
+      },
+      "test": {
+        "n_samples": 1813,
+        "accuracy": 0.5526751241036956,
+        "macro_precision": 0.6057217236031712,
+        "macro_recall": 0.5730521871163028,
+        "macro_f1": 0.5777862920838847,
+        "macro_fpr_ovr": 0.07798856132036201,
+        "control_fpr": 0.044529262086514,
+        "top3_hit_rate": 0.9933811362382791,
+        "macro_top3_recall": 0.9908030828044095,
+        "per_class": {
+          "rheumatoid_arthritis": {
+            "recall": 0.5035128805620609,
+            "precision": 0.48863636363636365,
+            "f1": 0.4959630911188005,
+            "fpr_ovr": 0.16233766233766234,
+            "support": 427,
+            "top3_recall": 1.0
+          },
+          "ankylosing_spondylitis": {
+            "recall": 0.45768025078369906,
+            "precision": 0.4022038567493113,
+            "f1": 0.4281524926686217,
+            "fpr_ovr": 0.14524765729585007,
+            "support": 319,
+            "top3_recall": 0.9968652037617555
+          },
+          "sjogren_syndrome": {
+            "recall": 0.7266187050359713,
+            "precision": 0.5012406947890818,
+            "f1": 0.5932452276064611,
+            "fpr_ovr": 0.13094462540716612,
+            "support": 278,
+            "top3_recall": 0.9892086330935251
+          },
+          "psoriatic_arthritis": {
+            "recall": 0.585820895522388,
+            "precision": 0.6356275303643725,
+            "f1": 0.6097087378640775,
+            "fpr_ovr": 0.05825242718446602,
+            "support": 268,
+            "top3_recall": 0.996268656716418
+          },
+          "systemic_lupus_erythematosus": {
+            "recall": 0.9655172413793104,
+            "precision": 1.0,
+            "f1": 0.9824561403508771,
+            "fpr_ovr": 0.0,
+            "support": 203,
+            "top3_recall": 1.0
+          },
+          "reactive_arthritis": {
+            "recall": 0.6103896103896104,
+            "precision": 0.8545454545454545,
+            "f1": 0.712121212121212,
+            "fpr_ovr": 0.004608294930875576,
+            "support": 77,
+            "top3_recall": 0.974025974025974
+          },
+          "control": {
+            "recall": 0.16182572614107885,
+            "precision": 0.3577981651376147,
+            "f1": 0.22285714285714286,
+            "fpr_ovr": 0.044529262086514,
+            "support": 241,
+            "top3_recall": 0.979253112033195
+          }
+        },
+        "confusion_matrix": [
+          [
+            215,
+            143,
+            0,
+            65,
+            0,
+            4,
+            0
+          ],
+          [
+            145,
+            146,
+            0,
+            24,
+            0,
+            4,
+            0
+          ],
+          [
+            8,
+            0,
+            202,
+            0,
+            0,
+            0,
+            68
+          ],
+          [
+            51,
+            60,
+            0,
+            157,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            5,
+            0,
+            196,
+            0,
+            2
+          ],
+          [
+            15,
+            14,
+            0,
+            1,
+            0,
+            47,
+            0
+          ],
+          [
+            6,
+            0,
+            196,
+            0,
+            0,
+            0,
+            39
+          ]
+        ],
+        "macro_recall_drop_vs_full": 0.26550605849085507,
+        "as_recall_drop_vs_full": 0.14106583072100315
+      }
+    }
+  },
+  "near_duplicates": {
+    "columns": [
+      "age",
+      "gender",
+      "esr",
+      "crp",
+      "rf",
+      "anti_ccp",
+      "hla_b27",
+      "ana",
+      "anti_ro",
+      "anti_la",
+      "anti_dsdna",
+      "anti_sm",
+      "c3",
+      "c4"
+    ],
+    "train_unique": 8459,
+    "val_unique": 1813,
+    "test_unique": 1813,
+    "test_rows_with_train_duplicate": 0,
+    "val_rows_with_train_duplicate": 0,
+    "test_duplicate_rate": 0.0
+  },
+  "robustness": {
+    "clean": {
+      "name": "clean",
+      "macro_recall": 0.8436460618928987,
+      "as_recall": 0.6959247648902821,
+      "top3_hit_rate": 0.9994484280198566,
+      "macro_fpr": 0.026741606051953033,
+      "macro_recall_delta": 0.0,
+      "as_recall_delta": 0.0
+    },
+    "noise_0.01": {
+      "name": "noise_0.01",
+      "macro_recall": 0.8324986791369817,
+      "as_recall": 0.6144200626959248,
+      "top3_hit_rate": 0.9977937120794264,
+      "macro_fpr": 0.02822644593497419,
+      "macro_recall_delta": -0.01114738275591698,
+      "as_recall_delta": -0.08150470219435735
+    },
+    "noise_0.05": {
+      "name": "noise_0.05",
+      "macro_recall": 0.8266751864452987,
+      "as_recall": 0.5893416927899686,
+      "top3_hit_rate": 0.9977937120794264,
+      "macro_fpr": 0.029834225992772436,
+      "macro_recall_delta": -0.01697087544760001,
+      "as_recall_delta": -0.10658307210031348
+    },
+    "missing_0.1": {
+      "name": "missing_0.1",
+      "macro_recall": 0.8149480092288484,
+      "as_recall": 0.6551724137931034,
+      "top3_hit_rate": 0.9966905681191396,
+      "macro_fpr": 0.031064093521199734,
+      "macro_recall_delta": -0.028698052664050344,
+      "as_recall_delta": -0.040752351097178674
+    },
+    "missing_0.25": {
+      "name": "missing_0.25",
+      "macro_recall": 0.7841273886383553,
+      "as_recall": 0.6332288401253918,
+      "top3_hit_rate": 0.9884169884169884,
+      "macro_fpr": 0.03507141528625193,
+      "macro_recall_delta": -0.05951867325454341,
+      "as_recall_delta": -0.06269592476489028
+    }
+  },
+  "external_validation": {
+    "performed": false,
+    "reason": "No second-centre dataset is available in this environment; temporal metadata is absent from the public file."
+  }
+}

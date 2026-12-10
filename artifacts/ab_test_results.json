@@ -1,0 +1,545 @@
+{
+  "generated_at": "2026-12-10T19:50:33.171750+00:00",
+  "design": "Phase 0 offline paired comparison on the held-out test split",
+  "n_test": 1813,
+  "champion": {
+    "model": "LogisticRegression (argmax)",
+    "n_samples": 1813,
+    "accuracy": 0.7986762272476559,
+    "macro_precision": 0.7808949918703794,
+    "macro_recall": 0.8243723745199983,
+    "macro_f1": 0.7912582621864158,
+    "macro_fpr_ovr": 0.03367342064639695,
+    "control_fpr": 0.01653944020356234,
+    "top3_hit_rate": 0.9939327082184225,
+    "macro_top3_recall": 0.9945592078784323,
+    "per_class": {
+      "rheumatoid_arthritis": {
+        "recall": 0.7798594847775175,
+        "precision": 0.8786279683377308,
+        "f1": 0.8263027295285359,
+        "fpr_ovr": 0.03318903318903319,
+        "support": 427,
+        "top3_recall": 0.990632318501171
+      },
+      "ankylosing_spondylitis": {
+        "recall": 0.5830721003134797,
+        "precision": 0.6503496503496503,
+        "f1": 0.6148760330578512,
+        "fpr_ovr": 0.06693440428380187,
+        "support": 319,
+        "top3_recall": 1.0
+      },
+      "sjogren_syndrome": {
+        "recall": 0.8705035971223022,
+        "precision": 0.8581560283687943,
+        "f1": 0.8642857142857142,
+        "fpr_ovr": 0.026058631921824105,
+        "support": 278,
+        "top3_recall": 0.9928057553956835
+      },
+      "psoriatic_arthritis": {
+        "recall": 0.8246268656716418,
+        "precision": 0.7864768683274022,
+        "f1": 0.8051001821493624,
+        "fpr_ovr": 0.038834951456310676,
+        "support": 268,
+        "top3_recall": 1.0
+      },
+      "systemic_lupus_erythematosus": {
+        "recall": 0.9605911330049262,
+        "precision": 0.9375,
+        "f1": 0.9489051094890512,
+        "fpr_ovr": 0.008074534161490683,
+        "support": 203,
+        "top3_recall": 0.9950738916256158
+      },
+      "reactive_arthritis": {
+        "recall": 0.922077922077922,
+        "precision": 0.47019867549668876,
+        "f1": 0.6228070175438597,
+        "fpr_ovr": 0.04608294930875576,
+        "support": 77,
+        "top3_recall": 1.0
+      },
+      "control": {
+        "recall": 0.8298755186721992,
+        "precision": 0.8849557522123894,
+        "f1": 0.8565310492505354,
+        "fpr_ovr": 0.01653944020356234,
+        "support": 241,
+        "top3_recall": 0.983402489626556
+      }
+    },
+    "confusion_matrix": [
+      [
+        333,
+        55,
+        5,
+        9,
+        2,
+        23,
+        0
+      ],
+      [
+        38,
+        186,
+        0,
+        47,
+        0,
+        48,
+        0
+      ],
+      [
+        2,
+        0,
+        242,
+        0,
+        7,
+        5,
+        22
+      ],
+      [
+        3,
+        42,
+        0,
+        221,
+        0,
+        2,
+        0
+      ],
+      [
+        0,
+        0,
+        3,
+        1,
+        195,
+        0,
+        4
+      ],
+      [
+        2,
+        3,
+        0,
+        0,
+        1,
+        71,
+        0
+      ],
+      [
+        1,
+        0,
+        32,
+        3,
+        3,
+        2,
+        200
+      ]
+    ]
+  },
+  "challenger": {
+    "model": "XGBoost (temperature + thresholds)",
+    "n_samples": 1813,
+    "accuracy": 0.8444567015995588,
+    "macro_precision": 0.8350454876022539,
+    "macro_recall": 0.8436460618928987,
+    "macro_f1": 0.8378808830164483,
+    "macro_fpr_ovr": 0.026741606051953033,
+    "control_fpr": 0.011450381679389313,
+    "top3_hit_rate": 0.9994484280198566,
+    "macro_top3_recall": 0.9996654399464704,
+    "per_class": {
+      "rheumatoid_arthritis": {
+        "recall": 0.8430913348946136,
+        "precision": 0.8372093023255814,
+        "f1": 0.8401400233372228,
+        "fpr_ovr": 0.050505050505050504,
+        "support": 427,
+        "top3_recall": 0.9976580796252927
+      },
+      "ankylosing_spondylitis": {
+        "recall": 0.6959247648902821,
+        "precision": 0.7003154574132492,
+        "f1": 0.6981132075471698,
+        "fpr_ovr": 0.06358768406961178,
+        "support": 319,
+        "top3_recall": 1.0
+      },
+      "sjogren_syndrome": {
+        "recall": 0.9316546762589928,
+        "precision": 0.8720538720538721,
+        "f1": 0.9008695652173914,
+        "fpr_ovr": 0.024755700325732898,
+        "support": 278,
+        "top3_recall": 1.0
+      },
+      "psoriatic_arthritis": {
+        "recall": 0.8582089552238806,
+        "precision": 0.905511811023622,
+        "f1": 0.8812260536398467,
+        "fpr_ovr": 0.015533980582524271,
+        "support": 268,
+        "top3_recall": 1.0
+      },
+      "systemic_lupus_erythematosus": {
+        "recall": 0.9852216748768473,
+        "precision": 0.9950248756218906,
+        "f1": 0.9900990099009901,
+        "fpr_ovr": 0.0006211180124223603,
+        "support": 203,
+        "top3_recall": 1.0
+      },
+      "reactive_arthritis": {
+        "recall": 0.7532467532467533,
+        "precision": 0.6170212765957447,
+        "f1": 0.6783625730994152,
+        "fpr_ovr": 0.020737327188940093,
+        "support": 77,
+        "top3_recall": 1.0
+      },
+      "control": {
+        "recall": 0.8381742738589212,
+        "precision": 0.9181818181818182,
+        "f1": 0.876355748373102,
+        "fpr_ovr": 0.011450381679389313,
+        "support": 241,
+        "top3_recall": 1.0
+      }
+    },
+    "confusion_matrix": [
+      [
+        360,
+        45,
+        0,
+        1,
+        0,
+        20,
+        1
+      ],
+      [
+        63,
+        222,
+        0,
+        18,
+        0,
+        16,
+        0
+      ],
+      [
+        1,
+        0,
+        259,
+        1,
+        1,
+        0,
+        16
+      ],
+      [
+        2,
+        35,
+        0,
+        230,
+        0,
+        0,
+        1
+      ],
+      [
+        0,
+        0,
+        3,
+        0,
+        200,
+        0,
+        0
+      ],
+      [
+        4,
+        15,
+        0,
+        0,
+        0,
+        58,
+        0
+      ],
+      [
+        0,
+        0,
+        35,
+        4,
+        0,
+        0,
+        202
+      ]
+    ]
+  },
+  "challenger_argmax": {
+    "n_samples": 1813,
+    "accuracy": 0.8587975730832874,
+    "macro_precision": 0.8845763178112341,
+    "macro_recall": 0.8385582456071579,
+    "macro_f1": 0.8534277957478957,
+    "macro_fpr_ovr": 0.024938564284092656,
+    "control_fpr": 0.015267175572519083,
+    "top3_hit_rate": 0.9994484280198566,
+    "macro_top3_recall": 0.9996654399464704,
+    "per_class": {
+      "rheumatoid_arthritis": {
+        "recall": 0.9742388758782201,
+        "precision": 0.7908745247148289,
+        "f1": 0.8730325288562434,
+        "fpr_ovr": 0.07936507936507936,
+        "support": 427,
+        "top3_recall": 0.9976580796252927
+      },
+      "ankylosing_spondylitis": {
+        "recall": 0.5987460815047022,
+        "precision": 0.809322033898305,
+        "f1": 0.6882882882882884,
+        "fpr_ovr": 0.030120481927710843,
+        "support": 319,
+        "top3_recall": 1.0
+      },
+      "sjogren_syndrome": {
+        "recall": 0.9136690647482014,
+        "precision": 0.8788927335640139,
+        "f1": 0.8959435626102293,
+        "fpr_ovr": 0.02280130293159609,
+        "support": 278,
+        "top3_recall": 1.0
+      },
+      "psoriatic_arthritis": {
+        "recall": 0.9029850746268657,
+        "precision": 0.8612099644128114,
+        "f1": 0.8816029143897995,
+        "fpr_ovr": 0.02524271844660194,
+        "support": 268,
+        "top3_recall": 1.0
+      },
+      "systemic_lupus_erythematosus": {
+        "recall": 0.9802955665024631,
+        "precision": 0.995,
+        "f1": 0.9875930521091811,
+        "fpr_ovr": 0.0006211180124223603,
+        "support": 203,
+        "top3_recall": 1.0
+      },
+      "reactive_arthritis": {
+        "recall": 0.6493506493506493,
+        "precision": 0.9615384615384616,
+        "f1": 0.7751937984496124,
+        "fpr_ovr": 0.001152073732718894,
+        "support": 77,
+        "top3_recall": 1.0
+      },
+      "control": {
+        "recall": 0.8506224066390041,
+        "precision": 0.8951965065502183,
+        "f1": 0.8723404255319149,
+        "fpr_ovr": 0.015267175572519083,
+        "support": 241,
+        "top3_recall": 1.0
+      }
+    },
+    "confusion_matrix": [
+      [
+        416,
+        8,
+        0,
+        1,
+        0,
+        1,
+        1
+      ],
+      [
+        94,
+        191,
+        0,
+        33,
+        0,
+        1,
+        0
+      ],
+      [
+        1,
+        0,
+        254,
+        1,
+        1,
+        0,
+        21
+      ],
+      [
+        2,
+        23,
+        0,
+        242,
+        0,
+        0,
+        1
+      ],
+      [
+        0,
+        0,
+        3,
+        0,
+        199,
+        0,
+        1
+      ],
+      [
+        13,
+        14,
+        0,
+        0,
+        0,
+        50,
+        0
+      ],
+      [
+        0,
+        0,
+        32,
+        4,
+        0,
+        0,
+        205
+      ]
+    ]
+  },
+  "delta_macro_recall": {
+    "point": 0.01927368737290036,
+    "bootstrap": {
+      "mean": 0.01946285437492059,
+      "ci_low": -0.0004220696319789028,
+      "ci_high": 0.03971920465843235,
+      "p_boot_le_0": 0.0279,
+      "n_bootstrap": 10000
+    },
+    "mcnemar_top1": {
+      "champion_only_correct": 108,
+      "challenger_only_correct": 191,
+      "discordant_pairs": 299,
+      "p_value": 1.829627963120505e-06
+    },
+    "mcnemar_top3": {
+      "champion_only_correct": 0,
+      "challenger_only_correct": 10,
+      "discordant_pairs": 10,
+      "p_value": 0.001953125
+    },
+    "cohens_h_top3": 0.10896815100130652,
+    "nnt_top3": 181.3000000000009
+  },
+  "urgent_rate_challenger": 0.7904026475455047,
+  "fairness": {
+    "champion": {
+      "sex": {
+        "groups": [
+          "Male",
+          "Female"
+        ],
+        "macro_equalized_odds_diff": 0.04290099156200554,
+        "max_equalized_odds_diff": 0.08987603305785119
+      },
+      "age_group": {
+        "groups": [
+          "65+",
+          "40-64",
+          "<40"
+        ],
+        "macro_equalized_odds_diff": 0.06361613687890397,
+        "max_equalized_odds_diff": 0.1163098878695209
+      }
+    },
+    "challenger": {
+      "sex": {
+        "groups": [
+          "Male",
+          "Female"
+        ],
+        "macro_equalized_odds_diff": 0.059788639146439226,
+        "max_equalized_odds_diff": 0.1108108108108109
+      },
+      "age_group": {
+        "groups": [
+          "65+",
+          "40-64",
+          "<40"
+        ],
+        "macro_equalized_odds_diff": 0.07647615890324445,
+        "max_equalized_odds_diff": 0.12019678234277353
+      }
+    }
+  },
+  "latency": {
+    "champion": {
+      "n_runs": 60,
+      "mean_ms": 4.045264998179239,
+      "p50_ms": 3.652749990578741,
+      "p95_ms": 6.401415026630272,
+      "p99_ms": 7.725191005738451,
+      "max_ms": 7.846199965570122
+    },
+    "challenger": {
+      "n_runs": 60,
+      "mean_ms": 3.0652733374154195,
+      "p50_ms": 3.0086500046309084,
+      "p95_ms": 3.9926850120536983,
+      "p99_ms": 4.309582016430794,
+      "max_ms": 4.4395000440999866
+    }
+  },
+  "uncertain_share_proxy": {
+    "champion": 0.06012134583563155,
+    "challenger": 0.0253723110865968
+  },
+  "guardrails": {
+    "macro_fpr_le_0_20": {
+      "champion": true,
+      "challenger": true,
+      "value_champion": 0.03367342064639695,
+      "value_challenger": 0.026741606051953033
+    },
+    "control_fpr_le_0_20": {
+      "champion": true,
+      "challenger": true
+    },
+    "p95_latency_lt_300ms": {
+      "champion": true,
+      "challenger": true
+    },
+    "uncertain_share_lt_0_10_proxy": {
+      "champion": true,
+      "challenger": true,
+      "value_champion": 0.06012134583563155,
+      "value_challenger": 0.0253723110865968,
+      "note": "proxy: max predicted probability < 0.5"
+    },
+    "urgent_precision_ge_0_50": {
+      "champion": null,
+      "challenger": null,
+      "note": "not estimable offline: requires clinician-confirmed urgency labels"
+    },
+    "equalized_odds_le_0_10": {
+      "challenger_sex_max": 0.1108108108108109,
+      "challenger_age_max": 0.12019678234277353,
+      "challenger_sex_macro": 0.059788639146439226,
+      "challenger_age_macro": 0.07647615890324445,
+      "challenger": false
+    }
+  },
+  "criteria": {
+    "phase0_exit_criterion": true,
+    "macro_recall_gain_ge_5pp": false,
+    "mcnemar_top3_p_lt_0_05": true,
+    "stopping_guardrails_ok": true,
+    "clinician_acceptance_not_lower": null
+  },
+  "decision": "Phase 0 пройдена (challenger не хуже по macro-recall, FPR < 0.20), но финальный критерий +5 п.п. не выполнен (+1.93 п.п.); финальное решение требует shadow-фазы с clinician acceptance.",
+  "limitations": [
+    "Проспективные фазы 1-2 (shadow и рандомизация encounter) не могут быть проведены без реальных врачей и EMR.",
+    "Clinician acceptance и urgent precision недоступны на открытом датасете.",
+    "Тестовая выборка использовалась для финальной оценки; это offline-сравнение, а не подтверждение в клинике.",
+    "Rare-class recall имеет широкие доверительные интервалы (реактивный артрит: n=77)."
+  ]
+}

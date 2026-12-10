@@ -108,7 +108,11 @@ class ModelService:
         )
         self.temperature = float(self.bundle.get("temperature", 1.0) or 1.0)
         self.group_thresholds: dict = self.bundle.get("group_thresholds") or {}
+        self.group_spec: str = self.bundle.get("group_spec") or "sex"
         self.conformal: dict = self.bundle.get("conformal") or {}
+        self.conformal_by_class: dict = self.bundle.get("conformal_by_class") or {}
+        self.calibrators = self.bundle.get("calibrators") or None
+        self.abstain_margin: float = float(self.bundle.get("abstain_margin", 0.0) or 0.0)
         self.metadata: dict = self.bundle.get("metadata", {})
         self._explainer = None
         self._verify_integrity(expected_hash)
@@ -135,11 +139,23 @@ class ModelService:
         X = X.reindex(columns=self.feature_names)
         proba = np.asarray(self.model.predict_proba(X))
         proba = self._temperature_scale(proba)
+        if self.calibrators:
+            from src.models.calibration import apply_calibrators
+
+            proba = apply_calibrators(proba, self.calibrators)
         if self.group_thresholds:
-            group_values = [
-                "Male" if value == 1.0 else "Female"
-                for value in X["gender_male"].fillna(-1).tolist()
-            ]
+            if self.group_spec == "sex_age":
+                age_labels = {0: "<40", 1: "40-64", 2: "65+"}
+                ages = X["age_group"].fillna(-1).tolist()
+                group_values = [
+                    f"{'Male' if value == 1.0 else 'Female'}|{age_labels.get(int(age), 'unknown')}"
+                    for value, age in zip(X["gender_male"].fillna(-1).tolist(), ages)
+                ]
+            else:
+                group_values = [
+                    "Male" if value == 1.0 else "Female"
+                    for value in X["gender_male"].fillna(-1).tolist()
+                ]
             pred_idx = apply_group_thresholds(
                 proba, self.thresholds, self.group_thresholds, group_values, self.class_order
             )
@@ -156,6 +172,26 @@ class ModelService:
     def predict_patient(self, patient: dict[str, Any], explain: bool = True) -> dict:
         """Predict one raw clinical record."""
         return self.predict_frame(raw_patient_to_frame(patient), explain=explain)[0]
+
+    def predict_feature_vector(self, features: dict[str, Any], explain: bool = True) -> dict:
+        """Predict one feature-layer event (as produced by the streaming pipeline).
+
+        The event already carries the model features, so it must not be routed
+        through :func:`raw_patient_to_frame` (which expects raw ``gender`` and
+        ``Positive``/``Negative`` values).  Missing interaction terms are
+        reconstructed here.
+        """
+        frame = add_interaction_features(pd.DataFrame([features]).apply(pd.to_numeric, errors="coerce"))
+        return self.predict_frame(frame, explain=explain)[0]
+
+    def prepare_frame(self, frame: pd.DataFrame) -> pd.DataFrame:
+        """Add interaction terms and align columns for tabular feature input.
+
+        Processed split files contain ``MODEL_FEATURES`` only; the deployed
+        model consumes ``EXTENDED_FEATURES``.  Always use this helper when
+        scoring a processed dataframe so the interaction block is not lost.
+        """
+        return add_interaction_features(frame.copy()).reindex(columns=self.feature_names)
 
     def _row_result(
         self,
@@ -192,16 +228,40 @@ class ModelService:
             "model_version": str(self.metadata.get("version", "unknown")),
         }
         if self.conformal:
-            q = float(self.conformal.get("q", 1.0))
-            prediction_set = [
-                self.class_order[j]
-                for j in range(len(self.class_order))
-                if proba_row[j] >= 1.0 - q
-            ]
+            if self.conformal_by_class:
+                prediction_set = [
+                    self.class_order[j]
+                    for j in range(len(self.class_order))
+                    if proba_row[j]
+                    >= 1.0
+                    - float(
+                        self.conformal_by_class.get(
+                            self.class_order[j], self.conformal.get("q", 1.0)
+                        )
+                    )
+                ]
+            else:
+                q = float(self.conformal.get("q", 1.0))
+                prediction_set = [
+                    self.class_order[j]
+                    for j in range(len(self.class_order))
+                    if proba_row[j] >= 1.0 - q
+                ]
             if not prediction_set:
                 prediction_set = [display_class]
             result["prediction_set"] = prediction_set
             result["conformal_alpha"] = self.conformal.get("alpha")
+        if self.abstain_margin:
+            ordered = np.sort(proba_row)
+            margin = float(ordered[-1] - ordered[-2])
+            result["abstain"] = bool(margin < self.abstain_margin)
+            if result["abstain"]:
+                result["requires_review"] = True
+                result["review_reason"] = (
+                    f"low margin {margin:.3f} < {self.abstain_margin:.3f} between top-1 and top-2"
+                )
+            else:
+                result["requires_review"] = False
         if shap_matrix is not None:
             result["shap_top_features"] = self._top_contributions(
                 shap_matrix[row_idx, :, argmax_idx], feature_row

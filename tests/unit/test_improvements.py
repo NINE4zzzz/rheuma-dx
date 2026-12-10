@@ -3,8 +3,6 @@ from __future__ import annotations
 
 import joblib
 import numpy as np
-import pandas as pd
-import pytest
 
 from src.data.preprocessing import CLASS_ORDER
 from src.models.evaluation import compute_metrics

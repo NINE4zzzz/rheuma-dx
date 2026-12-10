@@ -22,8 +22,13 @@ data/samples/*
 # Secrets / local env
 .env
 
-# Large or regenerated artifacts
+# Web-scraping cache (regenerated)
+data/reference/cache/
+
+# Large or regenerated artifacts (the deployed model is small and tracked)
 artifacts/*.joblib
+!artifacts/model.joblib
+!artifacts/baseline_logreg.joblib
 artifacts/shap/*
 artifacts/figures/*
 artifacts/coverage/*
@@ -43,3 +48,4 @@ logs/
 .smoke/
 .coverage
 htmlcov/
+backups/

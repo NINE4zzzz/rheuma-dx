@@ -1,0 +1,56 @@
+{
+  "generated_at": "2026-12-10T20:50:55.890316+00:00",
+  "root": "C:\\Users\\User\\Documents\\Проект по умолчанию",
+  "files": [
+    {
+      "path": "artifacts/model.joblib",
+      "sha256": "3adadf409b503cfc7ad0ba7d6d76118cf273778436ffe277f35619f8ae49d2ea",
+      "bytes": 1713694
+    },
+    {
+      "path": "artifacts/model.sha256",
+      "sha256": "df7bdca4a2e1189b452ff3ddd20209c2c4a9592fcf61daaf011bcac44d0a6e07",
+      "bytes": 64
+    },
+    {
+      "path": "artifacts/metrics.json",
+      "sha256": "427837e40a501cc176c830617d4c1db1d6140b52b348518cb8d4d881be777539",
+      "bytes": 2193744
+    },
+    {
+      "path": "artifacts/postprocessing_audit.json",
+      "sha256": "615eb11938676a8419d5da98692f04cb9a076d03074878d5c127c1ea49b63f57",
+      "bytes": 20879
+    },
+    {
+      "path": "artifacts/ab_test_results.json",
+      "sha256": "3b5f53fd39839a13a76a744901d4334e9644e7d1c4b431611cdea2b4dc13a8e8",
+      "bytes": 13687
+    },
+    {
+      "path": "artifacts/rare_experiment.json",
+      "sha256": "2eeee729e0477c3151eb47a2e6ce0ab74efab7db2527ac2e36398aa59181dcd1",
+      "bytes": 27275
+    },
+    {
+      "path": "data/reference/antibody_associations_enriched.csv",
+      "sha256": "7b9fc7cdad094ac9d36297bdba2f0dc25da07e3abbf89c63e74cd1c02752e3bd",
+      "bytes": 5939
+    },
+    {
+      "path": "requirements-lock.txt",
+      "sha256": "26fc0e72d978dbb79da84455d1ab412abb953ed628f1a5af2447ac50ae99ffad",
+      "bytes": 3787
+    },
+    {
+      "path": "docs/report.pdf",
+      "sha256": "381828c3ce6ef8c576f0bf1b8545eb15991e9652689b299ef0c0553f64ffce72",
+      "bytes": 912050
+    },
+    {
+      "path": "docs/presentation.pdf",
+      "sha256": "eebaccf30216745559536958a528de897b8e80f703f5d209db760e17578af2e0",
+      "bytes": 635280
+    }
+  ]
+}

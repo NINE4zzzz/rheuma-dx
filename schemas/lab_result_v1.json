@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rheuma-dx.local/schemas/lab-result-v1.json",
+  "title": "LabResultEvent",
+  "description": "Feature-layer laboratory event consumed by the rheuma-dx streaming pipeline.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["event_id", "event_type", "schema_version", "patient_id", "occurred_at", "features"],
+  "properties": {
+    "event_id": { "type": "string", "pattern": "^[0-9a-f]{32}$" },
+    "event_type": { "const": "lab.result.features" },
+    "schema_version": { "const": "1.0" },
+    "patient_id": { "type": "string", "minLength": 1 },
+    "occurred_at": { "type": "string", "minLength": 10 },
+    "features": {
+      "type": "object",
+      "additionalProperties": { "type": ["number", "null"] },
+      "properties": {
+        "age": { "type": ["number", "null"] },
+        "esr": { "type": ["number", "null"] },
+        "crp": { "type": ["number", "null"] },
+        "rf": { "type": ["number", "null"] },
+        "anti_ccp": { "type": ["number", "null"] },
+        "c3": { "type": ["number", "null"] },
+        "c4": { "type": ["number", "null"] },
+        "crp_esr_ratio": { "type": ["number", "null"] },
+        "inflammation_index": { "type": ["number", "null"] },
+        "rf_ccp_ratio": { "type": ["number", "null"] },
+        "complement_ratio": { "type": ["number", "null"] },
+        "autoantibody_burden": { "type": ["number", "null"] },
+        "n_missing": { "type": ["number", "null"] },
+        "gender_male": { "type": ["number", "null"] },
+        "hla_b27": { "type": ["number", "null"] },
+        "ana": { "type": ["number", "null"] },
+        "anti_ro": { "type": ["number", "null"] },
+        "anti_la": { "type": ["number", "null"] },
+        "anti_dsdna": { "type": ["number", "null"] },
+        "anti_sm": { "type": ["number", "null"] },
+        "age_group": { "type": ["number", "null"] }
+      }
+    }
+  }
+}

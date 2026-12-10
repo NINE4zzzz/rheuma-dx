@@ -1,0 +1,103 @@
+{
+  "generated_at": "2026-12-09T20:37:38.115238+00:00",
+  "mode": "simulation_on_test_split",
+  "n_logged": 1813,
+  "analysis": {
+    "n": 1813,
+    "champion": {
+      "macro_recall": 0.8243723745199983,
+      "macro_f1": 0.7912582621864158,
+      "macro_fpr": 0.03367342064639695,
+      "per_class_recall": {
+        "rheumatoid_arthritis": 0.7798594847775175,
+        "ankylosing_spondylitis": 0.5830721003134797,
+        "sjogren_syndrome": 0.8705035971223022,
+        "psoriatic_arthritis": 0.8246268656716418,
+        "systemic_lupus_erythematosus": 0.9605911330049262,
+        "reactive_arthritis": 0.922077922077922,
+        "control": 0.8298755186721992
+      },
+      "top3_hit_rate": 0.9939327082184225
+    },
+    "challenger": {
+      "macro_recall": 0.8436460618928987,
+      "macro_f1": 0.8378808830164483,
+      "macro_fpr": 0.026741606051953033,
+      "per_class_recall": {
+        "rheumatoid_arthritis": 0.8430913348946136,
+        "ankylosing_spondylitis": 0.6959247648902821,
+        "sjogren_syndrome": 0.9316546762589928,
+        "psoriatic_arthritis": 0.8582089552238806,
+        "systemic_lupus_erythematosus": 0.9852216748768473,
+        "reactive_arthritis": 0.7532467532467533,
+        "control": 0.8381742738589212
+      },
+      "top3_hit_rate": 0.9994484280198566
+    },
+    "delta_macro_recall": 0.01927368737290036,
+    "mcnemar_top1": {
+      "champion_only_correct": 108,
+      "challenger_only_correct": 191,
+      "discordant_pairs": 299,
+      "p_value": 1.829627963120505e-06
+    },
+    "mcnemar_top3": {
+      "champion_only_correct": 0,
+      "challenger_only_correct": 10,
+      "discordant_pairs": 10,
+      "p_value": 0.001953125
+    },
+    "sequential_top1": {
+      "checkpoints": [
+        {
+          "information_fraction": 0.5,
+          "n": 906,
+          "champion_only_correct": 46,
+          "challenger_only_correct": 100,
+          "discordant_pairs": 146,
+          "p_value": 9.236846495694592e-06,
+          "alpha_spent": 0.005574596680784305,
+          "crosses_boundary": true
+        },
+        {
+          "information_fraction": 1.0,
+          "n": 1813,
+          "champion_only_correct": 108,
+          "challenger_only_correct": 191,
+          "discordant_pairs": 299,
+          "p_value": 1.829627963120505e-06,
+          "alpha_spent": 0.050000000000000044,
+          "crosses_boundary": true
+        }
+      ],
+      "stopped_at": 0.5,
+      "decision": "stop_for_efficacy"
+    },
+    "sequential_top3": {
+      "checkpoints": [
+        {
+          "information_fraction": 0.5,
+          "n": 906,
+          "champion_only_correct": 0,
+          "challenger_only_correct": 5,
+          "discordant_pairs": 5,
+          "p_value": 0.0625,
+          "alpha_spent": 0.005574596680784305,
+          "crosses_boundary": false
+        },
+        {
+          "information_fraction": 1.0,
+          "n": 1813,
+          "champion_only_correct": 0,
+          "challenger_only_correct": 10,
+          "discordant_pairs": 10,
+          "p_value": 0.001953125,
+          "alpha_spent": 0.050000000000000044,
+          "crosses_boundary": true
+        }
+      ],
+      "stopped_at": 1.0,
+      "decision": "stop_for_efficacy"
+    }
+  }
+}

@@ -78,6 +78,19 @@ services:
        /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:29092 --list"
     restart: "no"
 
+  schema-registry:
+    profiles: ["schema"]
+    image: confluentinc/cp-schema-registry:7.7.1
+    ports:
+      - "8081:8081"
+    environment:
+      SCHEMA_REGISTRY_HOST_NAME: schema-registry
+      SCHEMA_REGISTRY_KAFKASTORE_BOOTSTRAP_SERVERS: kafka:29092
+      SCHEMA_REGISTRY_LISTENERS: http://0.0.0.0:8081
+    depends_on:
+      kafka:
+        condition: service_healthy
+
   api:
     build:
       context: ..
@@ -145,10 +158,80 @@ services:
       - "9090:9090"
     volumes:
       - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./prometheus/alerts.yml:/etc/prometheus/alerts.yml:ro
       - promdata:/prometheus
+
+  grafana:
+    profiles: ["monitoring"]
+    image: grafana/grafana:11.3.0
+    ports:
+      - "3000:3000"
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:-admin}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafanadata:/var/lib/grafana
+    depends_on:
+      - prometheus
+
+  alertmanager:
+    profiles: ["monitoring"]
+    image: prom/alertmanager:v0.27.0
+    ports:
+      - "9093:9093"
+    volumes:
+      - ./alertmanager/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
+      - alertdata:/alertmanager
+
+  alert-sink:
+    profiles: ["monitoring"]
+    build:
+      context: ..
+      dockerfile: deployment/Dockerfile.api
+    command: ["python", "-m", "src.monitoring.alert_sink"]
+    environment:
+      ALERT_SINK_PATH: /app/logs/alerts.jsonl
+    volumes:
+      - alertlogs:/app/logs
+    healthcheck:
+      disable: true
+
+  monitoring-job:
+    profiles: ["monitoring"]
+    build:
+      context: ..
+      dockerfile: deployment/Dockerfile.api
+    environment: *app-env
+    volumes:
+      - ../data:/app/data:ro
+      - ../artifacts:/app/artifacts
+    command:
+      - python
+      - -m
+      - src.monitoring.job
+      - --interval
+      - "300"
+      - --out-dir
+      - /app/artifacts/monitoring
+      - --bootstrap
+      - kafka:29092
+    depends_on:
+      kafka:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      disable: true
 
 volumes:
   pgdata:
   redisdata:
   kafkadata:
   promdata:
+  grafanadata:
+  alertdata:
+  alertlogs:

@@ -37,6 +37,16 @@ def test_health(client) -> None:
     assert body["model_version"] == "test-0.1"
 
 
+def test_web_interface(client) -> None:
+    response = client.get("/")
+    assert response.status_code == 200
+    assert "text/html" in response.headers["content-type"]
+    assert "patientForm" in response.text
+    css = client.get("/static/css/app.css")
+    assert css.status_code == 200
+    assert "text/css" in css.headers["content-type"]
+
+
 def test_predict_endpoint(client, toy_patient) -> None:
     response = client.post("/predict", json=toy_patient)
     assert response.status_code == 200
@@ -117,3 +127,85 @@ def test_model_unavailable_returns_503(toy_model_service) -> None:
         assert response.status_code == 503
     finally:
         app.dependency_overrides.clear()
+
+
+def test_ready_endpoint(client, monkeypatch) -> None:
+    monkeypatch.delenv("DATABASE_URL", raising=False)
+    monkeypatch.delenv("REDIS_URL", raising=False)
+    response = client.get("/ready")
+    assert response.status_code == 200
+    body = response.json()
+    assert body["status"] == "ready"
+    assert body["checks"]["model"] is True
+
+
+def test_api_key_is_enforced_when_configured(client, monkeypatch) -> None:
+    monkeypatch.setenv("API_KEY", "secret")
+    assert client.get("/model/info").status_code == 401
+    assert client.get("/model/info", headers={"X-API-Key": "secret"}).status_code == 200
+    # Health and documentation stay open for probes.
+    assert client.get("/health").status_code == 200
+    assert client.get("/docs").status_code == 200
+
+
+def test_rate_limit_returns_429(client, monkeypatch) -> None:
+    from src.api.main import _reset_rate_limiter
+
+    monkeypatch.delenv("REDIS_URL", raising=False)
+    _reset_rate_limiter()
+    monkeypatch.setenv("RATE_LIMIT_PER_MINUTE", "1")
+    try:
+        first = client.get("/model/info")
+        second = client.get("/model/info")
+        assert first.status_code == 200
+        assert second.status_code == 429
+        assert second.headers.get("Retry-After")
+    finally:
+        _reset_rate_limiter()
+
+
+def test_security_headers_are_present(client) -> None:
+    response = client.get("/health")
+    assert response.headers["X-Content-Type-Options"] == "nosniff"
+    assert response.headers["X-Frame-Options"] == "DENY"
+    assert "default-src 'self'" in response.headers["Content-Security-Policy"]
+
+
+def test_request_size_limit(client, toy_patient, monkeypatch) -> None:
+    monkeypatch.setenv("MAX_REQUEST_BYTES", "10")
+    response = client.post("/predict", json=toy_patient)
+    assert response.status_code == 413
+
+
+def test_audit_log_is_written_without_raw_key(client, toy_patient, monkeypatch, tmp_path) -> None:
+    import json
+
+    audit_path = tmp_path / "audit.jsonl"
+    monkeypatch.setenv("AUDIT_LOG_PATH", str(audit_path))
+    monkeypatch.setenv("API_KEY", "secret")
+    response = client.post("/predict", json=toy_patient, headers={"X-API-Key": "secret"})
+    assert response.status_code == 200
+    entries = [json.loads(line) for line in audit_path.read_text(encoding="utf-8").splitlines()]
+    assert entries[-1]["path"] == "/predict"
+    assert entries[-1]["api_key_fingerprint"]
+    assert "secret" not in audit_path.read_text(encoding="utf-8")
+
+
+def test_predict_flags_out_of_distribution_values(client, toy_patient) -> None:
+    normal = client.post("/predict", json=toy_patient)
+    assert normal.status_code == 200
+    assert normal.json()["outside_reference_range"] is False
+
+    extreme = client.post("/predict", json={**toy_patient, "crp": 399.0})
+    assert extreme.status_code == 200
+    body = extreme.json()
+    assert body["out_of_distribution"] is True
+    assert "crp" in [issue["feature"] for issue in body["ood_features"]]
+    assert body["ood_warning"]
+
+
+def test_report_endpoint_returns_pdf(client, toy_patient) -> None:
+    response = client.post("/report?lang=ru", json=toy_patient)
+    assert response.status_code == 200
+    assert response.headers["content-type"].startswith("application/pdf")
+    assert response.content.startswith(b"%PDF")

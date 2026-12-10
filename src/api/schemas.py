@@ -7,7 +7,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 BinaryResult = Literal["Positive", "Negative"] | None
 
-EXAMPLE = {
+EXAMPLE: dict = {
     "age": 45,
     "gender": "Female",
     "esr": 38.0,
@@ -69,6 +69,15 @@ class ShapContribution(BaseModel):
     direction: Literal["increases", "decreases"]
 
 
+class OodIssue(BaseModel):
+    feature: str
+    value: float | str | None = None
+    low: float | None = None
+    high: float | None = None
+    severity: Literal["warning", "severe"]
+    reason: str
+
+
 class PredictionResponse(BaseModel):
     predicted_class: str
     predicted_disease: str
@@ -76,6 +85,13 @@ class PredictionResponse(BaseModel):
     triage_class: str
     prediction_set: list[str] = []
     conformal_alpha: float | None = None
+    abstain: bool = False
+    requires_review: bool = False
+    review_reason: str | None = None
+    out_of_distribution: bool = False
+    outside_reference_range: bool = False
+    ood_features: list[OodIssue] = []
+    ood_warning: str | None = None
     top3: list[RankedDiagnosis]
     urgent: bool
     urgent_reason: str

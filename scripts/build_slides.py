@@ -16,7 +16,6 @@ from pathlib import Path
 import matplotlib
 from pptx import Presentation
 from pptx.dml.color import RGBColor
-from pptx.enum.text import PP_ALIGN
 from pptx.util import Emu, Inches, Pt
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import landscape

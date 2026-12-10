@@ -1,0 +1,9 @@
+# Binary artefacts: keep Git from treating them as text
+*.pdf binary
+*.pptx binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.joblib binary
+*.xlsx binary
+*.parquet binary

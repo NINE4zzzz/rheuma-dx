@@ -13,10 +13,10 @@ from __future__ import annotations
 import os
 import time
 
-import joblib
 import numpy as np
 import optuna
 import pandas as pd
+from lightgbm import LGBMClassifier
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.impute import SimpleImputer
 from sklearn.model_selection import StratifiedKFold, cross_val_predict, cross_val_score
@@ -25,11 +25,9 @@ from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 from sklearn.svm import SVC
 from xgboost import XGBClassifier
-from lightgbm import LGBMClassifier
 
 from src.data.preprocessing import get_feature_target, load_splits
 from src.models.evaluation import (
-    CLASS_ORDER,
     compute_metrics,
     encode_target,
     latency_stats,
@@ -100,7 +98,7 @@ def build_estimator(name: str, params: dict) -> Pipeline:
     raise ValueError(f"Unknown model: {name}")
 
 
-def suggest_params(trial: optuna.Trial, name: str) -> dict:
+def suggest_params(trial: optuna.Trial | optuna.trial.FixedTrial, name: str) -> dict:
     """Search space per algorithm."""
     if name == "random_forest":
         return {

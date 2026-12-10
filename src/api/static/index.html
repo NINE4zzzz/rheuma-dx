@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="rheuma-dx — clinical decision support for the differential diagnosis of rheumatic and autoimmune diseases." />
+  <title>rheuma-dx · Clinical decision support</title>
+  <link rel="icon" type="image/png" href="/static/assets/logo.png" />
+  <link rel="stylesheet" href="/static/css/app.css" />
+</head>
+<body>
+  <a class="skip-link" href="#workspace" data-i18n="a11y.skip">Skip to assessment</a>
+
+  <div class="page">
+    <header class="topbar">
+      <a class="brand" href="#overview" aria-label="rheuma-dx home">
+        <img class="brand-logo" src="/static/assets/logo.png" alt="" />
+        <span class="brand-name">rheuma<span>-dx</span></span>
+      </a>
+
+      <nav class="nav" aria-label="Primary">
+        <a href="#overview" data-i18n="nav.overview">Overview</a>
+        <a href="#workspace" data-i18n="nav.workspace">Assessment</a>
+        <a href="#batch" data-i18n="nav.batch">Batch</a>
+        <a href="#model" data-i18n="nav.model">Model</a>
+        <a href="/docs" target="_blank" rel="noopener" data-i18n="nav.docs">API docs</a>
+      </nav>
+
+      <div class="topbar-actions">
+        <div class="status-pill is-muted" id="statusPill" title="">
+          <span class="status-dot"></span>
+          <span id="statusText">—</span>
+        </div>
+        <div class="lang-switch" role="group" aria-label="Language / Язык">
+          <button type="button" data-lang="en" aria-pressed="true">EN</button>
+          <button type="button" data-lang="ru" aria-pressed="false">RU</button>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero" id="overview">
+        <div class="hero-copy">
+          <span class="eyebrow">
+            <span class="eyebrow-dot"></span>
+            <span data-i18n="hero.eyebrow">Clinical decision support · rheumatology</span>
+          </span>
+          <h1>
+            <span data-i18n="hero.title1">Rheumatic &amp; autoimmune</span>
+            <span class="gradient-text" data-i18n="hero.title2">differential diagnosis</span>
+          </h1>
+          <p class="hero-subtitle" data-i18n="hero.subtitle">
+            A ranked top-3 differential, probability estimates and an explanation of the laboratory
+            findings that drove the decision. Designed to support a rheumatologist — never to replace one.
+          </p>
+          <div class="hero-cta">
+            <a class="btn btn-primary" href="#workspace">
+              <span data-i18n="hero.cta">Start assessment</span>
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </a>
+            <button class="btn btn-ghost" type="button" id="heroExample">
+              <span data-i18n="hero.example">Try an example</span>
+            </button>
+          </div>
+          <dl class="stats">
+            <div class="stat">
+              <dt data-i18n="stats.recallLabel">Macro-recall</dt>
+              <dd>0.844</dd>
+            </div>
+            <div class="stat">
+              <dt data-i18n="stats.top3Label">Top-3 recall</dt>
+              <dd>0.9997</dd>
+            </div>
+            <div class="stat">
+              <dt data-i18n="stats.latencyLabel">p95 latency</dt>
+              <dd>10.1 <small data-i18n="stats.ms">ms</small></dd>
+            </div>
+            <div class="stat">
+              <dt data-i18n="stats.classesLabel">Diagnoses</dt>
+              <dd>7</dd>
+            </div>
+          </dl>
+        </div>
+
+        <div class="hero-visual" aria-hidden="true">
+          <div class="hero-glow"></div>
+          <img src="/static/assets/hero.png" alt="" />
+          <div class="hero-float hero-float-a">
+            <span class="mini-label" data-i18n="hero.float1">Ranked top-3</span>
+            <span class="mini-bars"><i style="width:86%"></i><i style="width:57%"></i><i style="width:28%"></i></span>
+          </div>
+          <div class="hero-float hero-float-b">
+            <span class="mini-label" data-i18n="hero.float2">SHAP explanation</span>
+            <span class="mini-bars is-alt"><i style="width:74%"></i><i style="width:45%"></i></span>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="workspace">
+        <div class="section-head">
+          <div>
+            <span class="section-kicker" data-i18n="workspace.kicker">Assessment</span>
+            <h2 data-i18n="workspace.title">Patient laboratory panel</h2>
+            <p data-i18n="workspace.subtitle">
+              Fill in what is available. Missing laboratory values are handled natively by the model, but
+              age and sex are required.
+            </p>
+          </div>
+          <div class="legend">
+            <span class="legend-item"><i class="legend-dot is-required"></i><span data-i18n="workspace.required">Required</span></span>
+            <span class="legend-item"><i class="legend-dot"></i><span data-i18n="workspace.optional">Optional</span></span>
+          </div>
+        </div>
+
+        <div class="workspace-grid">
+          <form class="card form-card" id="patientForm" novalidate>
+            <div class="card-head">
+              <div>
+                <h3 data-i18n="form.title">Patient data</h3>
+                <p data-i18n="form.subtitle">Demographics and laboratory results. All values are kept locally until you submit.</p>
+              </div>
+              <span class="chip chip-soft" data-i18n="form.chip">14 parameters</span>
+            </div>
+
+            <div class="example-row">
+              <span class="example-label" data-i18n="example.rowLabel">Load example</span>
+              <button type="button" class="example-chip" data-example="ra" data-i18n="example.ra">RA example</button>
+              <button type="button" class="example-chip" data-example="sle" data-i18n="example.sle">SLE example</button>
+              <button type="button" class="example-chip" data-example="control" data-i18n="example.control">Control example</button>
+              <button type="button" class="example-chip" id="fhirImport" data-i18n="example.importFhir">Import FHIR</button>
+              <input type="file" id="fhirFile" accept=".json,application/fhir+json" hidden />
+            </div>
+
+            <div id="formFields"></div>
+
+            <div class="form-actions">
+              <button class="btn btn-primary" type="submit" id="predictBtn">
+                <span class="btn-label" data-i18n="form.submit">Run differential diagnosis</span>
+                <span class="spinner" hidden aria-hidden="true"></span>
+              </button>
+              <button class="btn btn-ghost" type="reset" data-i18n="form.reset">Reset</button>
+            </div>
+            <p class="form-note" data-i18n="form.note">
+              Research prototype. Outputs are not a diagnosis and must be interpreted by a clinician.
+            </p>
+          </form>
+
+          <section class="card results-card" id="results" aria-live="polite">
+            <div class="card-head">
+              <div>
+                <h3 data-i18n="results.title">Differential diagnosis</h3>
+                <p data-i18n="results.subtitle">Ranked probabilities with feature attributions.</p>
+              </div>
+              <span class="chip chip-soft" id="resultStamp" hidden></span>
+            </div>
+
+            <div class="empty-state" id="resultEmpty">
+              <div class="empty-icon" aria-hidden="true">
+                <svg viewBox="0 0 48 48"><path d="M24 6v36M6 24h36" stroke="currentColor" stroke-width="3" stroke-linecap="round" opacity=".18"/><circle cx="24" cy="24" r="13" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M17 24h4l2.5-6 3 12 2.5-6h4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </div>
+              <h4 data-i18n="results.emptyTitle">No assessment yet</h4>
+              <p data-i18n="results.emptyText">Complete the panel on the left and run the model. Results, urgency and explanation will appear here.</p>
+              <button class="btn btn-soft" type="button" id="emptyExample" data-i18n="results.emptyCta">Load an example patient</button>
+            </div>
+
+            <div class="result-body" id="resultBody" hidden>
+              <div class="urgency" id="urgency">
+                <span class="urgency-icon" aria-hidden="true"></span>
+                <div>
+                  <strong id="urgencyTitle"></strong>
+                  <p id="urgencyReason"></p>
+                </div>
+              </div>
+
+              <div class="review-banner" id="reviewBanner" hidden>
+                <span class="review-icon" aria-hidden="true">?</span>
+                <div>
+                  <strong data-i18n="results.reviewTitle">Clinical review recommended</strong>
+                  <p data-i18n="results.reviewText">The top probabilities are close. Treat the ranking as uncertain and verify the diagnosis.</p>
+                </div>
+              </div>
+
+              <div class="review-banner ood-banner" id="oodBanner" hidden>
+                <span class="review-icon" aria-hidden="true">!</span>
+                <div>
+                  <strong data-i18n="results.oodTitle">Input outside the training range</strong>
+                  <p data-i18n="results.oodText">One or more values are outside the range the model was trained on. The prediction may be unreliable.</p>
+                  <div class="conformal-chips" id="oodChips"></div>
+                </div>
+              </div>
+
+              <div class="conformal-block" id="conformalBlock" hidden>
+                <div class="subhead"><span data-i18n="results.conformalSet">Conformal set</span><span class="hint" id="conformalAlpha"></span></div>
+                <div class="conformal-chips" id="conformalChips"></div>
+              </div>
+
+              <div class="primary-diagnosis">
+                <div class="primary-top">
+                  <span class="primary-label" data-i18n="results.mostLikely">Most likely</span>
+                  <span class="primary-probability" id="primaryProbability"></span>
+                </div>
+                <div class="primary-name" id="primaryName"></div>
+                <div class="probability-track"><i id="primaryBar"></i></div>
+              </div>
+
+              <div class="ranked">
+                <div class="subhead" data-i18n="results.top3">Top-3 differential</div>
+                <ol id="rankedList"></ol>
+              </div>
+
+              <div class="explanation">
+                <div class="subhead">
+                  <span data-i18n="results.shap">What influenced the result</span>
+                  <span class="hint" data-i18n="results.shapHint">SHAP · positive pushes toward the diagnosis</span>
+                </div>
+                <ul id="shapList" class="shap-list"></ul>
+              </div>
+
+              <div class="result-meta">
+                <span class="meta-chip"><span data-i18n="results.latency">Latency</span> <b id="metaLatency"></b></span>
+                <span class="meta-chip"><span data-i18n="results.modelVersion">Model</span> <b id="metaVersion"></b></span>
+                <span class="meta-chip"><span data-i18n="results.requestId">Request</span> <b id="metaRequest"></b></span>
+              </div>
+
+              <div class="result-actions">
+                <button class="btn btn-ghost" type="button" id="downloadReport" data-i18n="results.downloadPdf">Download PDF report</button>
+                <button class="btn btn-ghost" type="button" id="exportFhir" data-i18n="results.exportFhir">Export FHIR</button>
+              </div>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <section class="section" id="batch">
+        <div class="section-head">
+          <div>
+            <span class="section-kicker" data-i18n="batch.kicker">Batch</span>
+            <h2 data-i18n="batch.title">Batch assessment</h2>
+            <p data-i18n="batch.subtitle">Upload a CSV (1–100 patients) and get the same ranked diagnosis for every row.</p>
+          </div>
+          <a class="btn btn-ghost" href="/static/samples/batch_template.csv" download data-i18n="batch.template">Download CSV template</a>
+        </div>
+
+        <div class="card batch-card">
+          <div class="batch-drop">
+            <input type="file" id="batchFile" accept=".csv,text/csv" hidden />
+            <button class="btn btn-soft" type="button" id="batchChoose" data-i18n="batch.choose">Choose CSV file</button>
+            <p class="batch-hint" data-i18n="batch.hint">Columns: age, gender, esr, crp, rf, anti_ccp, hla_b27, ana, anti_ro, anti_la, anti_dsdna, anti_sm, c3, c4. Empty cells are treated as missing.</p>
+            <p class="batch-file" id="batchFileName" hidden></p>
+          </div>
+
+          <div class="batch-errors" id="batchErrors" hidden></div>
+          <div class="table-wrap" id="batchPreviewWrap" hidden>
+            <div class="subhead"><span data-i18n="batch.preview">Preview</span><span class="hint" id="batchCount"></span></div>
+            <table class="data-table" id="batchPreview"></table>
+          </div>
+
+          <div class="form-actions">
+            <button class="btn btn-primary" type="button" id="batchRun" disabled>
+              <span class="btn-label" data-i18n="batch.run">Run batch</span>
+              <span class="spinner" hidden aria-hidden="true"></span>
+            </button>
+            <button class="btn btn-ghost" type="button" id="batchClear" data-i18n="batch.clear">Clear</button>
+            <button class="btn btn-ghost" type="button" id="batchExportJson" hidden data-i18n="batch.exportJson">Export JSON</button>
+            <button class="btn btn-ghost" type="button" id="batchExportCsv" hidden data-i18n="batch.exportCsv">Export CSV</button>
+          </div>
+
+          <div id="batchResults"></div>
+        </div>
+      </section>
+
+      <section class="section" id="model">
+        <div class="section-head">
+          <div>
+            <span class="section-kicker" data-i18n="model.kicker">Model card</span>
+            <h2 data-i18n="model.title">Deployed model at a glance</h2>
+            <p data-i18n="model.subtitle">Summary metrics on the held-out test split (n = 1 813) and the classes the model can return.</p>
+          </div>
+          <button class="btn btn-ghost" type="button" id="refreshModel" data-i18n="model.refresh">Refresh</button>
+        </div>
+
+        <div class="model-grid">
+          <div class="card model-metrics">
+            <div class="card-head"><h3 data-i18n="model.metricsTitle">Key metrics</h3></div>
+            <div class="metric-grid" id="metricGrid">
+              <div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>
+            </div>
+            <div class="model-meta" id="modelMeta"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><h3 data-i18n="model.classesTitle">Supported diagnoses</h3></div>
+            <ul class="class-list" id="classList"><li class="skeleton"></li><li class="skeleton"></li><li class="skeleton"></li></ul>
+
+            <div class="card-head card-head-spaced"><h3 data-i18n="model.thresholdsTitle">Decision thresholds</h3></div>
+            <ul class="threshold-list" id="thresholdList"><li class="skeleton"></li><li class="skeleton"></li></ul>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-brand">
+        <img src="/static/assets/logo.png" alt="" />
+        <div>
+          <strong>rheuma-dx</strong>
+          <p data-i18n="footer.tagline">Clinical decision support for rheumatology · research prototype</p>
+        </div>
+      </div>
+      <p class="footer-disclaimer" data-i18n="footer.disclaimer">
+        Not a medical device. This system does not replace clinical judgement, and its outputs must be
+        verified by a qualified rheumatologist.
+      </p>
+      <div class="footer-links">
+        <a href="/docs" target="_blank" rel="noopener" data-i18n="nav.docs">API docs</a>
+        <a href="/health" target="_blank" rel="noopener" data-i18n="footer.health">Health</a>
+        <a href="/metrics" target="_blank" rel="noopener" data-i18n="footer.metrics">Prometheus metrics</a>
+      </div>
+    </footer>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="/static/js/i18n.js"></script>
+  <script src="/static/js/app.js"></script>
+</body>
+</html>

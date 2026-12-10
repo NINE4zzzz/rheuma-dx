@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import numpy as np
 import pandas as pd
+from lightgbm import LGBMClassifier
 from scipy.stats import wilcoxon
 from sklearn.base import clone
 from sklearn.impute import SimpleImputer
@@ -28,7 +29,6 @@ from sklearn.metrics import f1_score, recall_score, roc_auc_score
 from sklearn.model_selection import StratifiedKFold
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
-from lightgbm import LGBMClassifier
 
 from src.data.preprocessing import (
     AUTOANTIBODY_PANEL,

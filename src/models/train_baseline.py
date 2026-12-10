@@ -18,7 +18,6 @@ from sklearn.preprocessing import StandardScaler
 
 from src.data.preprocessing import (
     BINARY_FEATURES,
-    MODEL_FEATURES,
     NUMERIC_FEATURES,
     get_feature_target,
     load_splits,

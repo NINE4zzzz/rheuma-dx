@@ -318,9 +318,10 @@ def save_splits(
 def load_splits(out_dir: str | Path = PROCESSED_DIR) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
     """Load previously saved splits."""
     out_dir = Path(out_dir)
-    return tuple(  # type: ignore[return-value]
-        pd.read_csv(out_dir / f"{name}.csv", encoding="utf-8")
-        for name in ("train", "val", "test")
+    return (
+        pd.read_csv(out_dir / "train.csv", encoding="utf-8"),
+        pd.read_csv(out_dir / "val.csv", encoding="utf-8"),
+        pd.read_csv(out_dir / "test.csv", encoding="utf-8"),
     )
 
 

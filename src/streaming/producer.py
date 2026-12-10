@@ -25,7 +25,7 @@ from sqlalchemy import text
 from sqlalchemy.engine import Engine
 
 from src.data.load_raw import get_engine
-from src.streaming import topics
+from src.streaming import schemas, topics
 from src.utils.logging import get_logger
 
 logger = get_logger(__name__)
@@ -53,6 +53,7 @@ def make_event(row: pd.Series | dict) -> dict:
     return {
         "event_id": event_id,
         "event_type": "lab.result.features",
+        "schema_version": "1.0",
         "patient_id": str(data["patient_id"]),
         "occurred_at": occurred_at,
         "features": features,
@@ -75,6 +76,7 @@ class LabResultProducer:
 
     def __init__(self, bootstrap: str | None = None, retries: int = 5) -> None:
         self.topic = topics.topic_raw()
+        self.schema_id = schemas.ensure_registered("lab-results-value")
         self.producer = KafkaProducer(
             bootstrap_servers=bootstrap or topics.bootstrap_servers(),
             value_serializer=lambda v: json.dumps(v, default=str).encode("utf-8"),
@@ -86,7 +88,8 @@ class LabResultProducer:
         )
 
     def send(self, event: dict):
-        """Asynchronously send one event; returns the Kafka future."""
+        """Validate, then asynchronously send one event; returns the Kafka future."""
+        schemas.assert_valid_event(event, "lab-results-value")
         return self.producer.send(self.topic, key=event["patient_id"], value=event)
 
     def send_many(self, events: Iterable[dict], timeout: float = 60.0) -> int:

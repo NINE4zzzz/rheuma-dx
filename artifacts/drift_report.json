@@ -1,0 +1,191 @@
+{
+  "generated_at": "2026-12-08T19:53:02.253921+00:00",
+  "n_reference": 8459,
+  "n_current": 1813,
+  "features": {
+    "age": {
+      "kind": "numeric",
+      "psi": 0.0022826470870049194,
+      "ks_statistic": 0.011807904804375173,
+      "ks_p_value": 0.9835542588276458,
+      "severity": "stable",
+      "drifted": false
+    },
+    "gender": {
+      "kind": "categorical",
+      "psi": 0.0008571321752411981,
+      "ks_statistic": null,
+      "ks_p_value": null,
+      "severity": "stable",
+      "drifted": false
+    },
+    "esr": {
+      "kind": "numeric",
+      "psi": 0.008908884777871235,
+      "ks_statistic": 0.017529283848519296,
+      "ks_p_value": 0.789789789848094,
+      "severity": "stable",
+      "drifted": false
+    },
+    "crp": {
+      "kind": "numeric",
+      "psi": 0.008964677125722555,
+      "ks_statistic": 0.028231850879213857,
+      "ks_p_value": 0.29706794961342364,
+      "severity": "stable",
+      "drifted": false
+    },
+    "rf": {
+      "kind": "numeric",
+      "psi": 0.004998374210663787,
+      "ks_statistic": 0.02209952758680492,
+      "ks_p_value": 0.5241245525968244,
+      "severity": "stable",
+      "drifted": false
+    },
+    "anti_ccp": {
+      "kind": "numeric",
+      "psi": 0.004568793186030426,
+      "ks_statistic": 0.018889615269740458,
+      "ks_p_value": 0.8258450718822856,
+      "severity": "stable",
+      "drifted": false
+    },
+    "hla_b27": {
+      "kind": "numeric",
+      "psi": 0.0,
+      "ks_statistic": 0.00017639858386557438,
+      "ks_p_value": 1.0,
+      "severity": "stable",
+      "drifted": false
+    },
+    "ana": {
+      "kind": "numeric",
+      "psi": 0.0,
+      "ks_statistic": 0.001829343306350417,
+      "ks_p_value": 1.0,
+      "severity": "stable",
+      "drifted": false
+    },
+    "anti_ro": {
+      "kind": "numeric",
+      "psi": 0.0,
+      "ks_statistic": 0.009938812559729119,
+      "ks_p_value": 0.999817733418517,
+      "severity": "stable",
+      "drifted": false
+    },
+    "anti_la": {
+      "kind": "numeric",
+      "psi": 0.0,
+      "ks_statistic": 0.023195789709422765,
+      "ks_p_value": 0.5781623085608889,
+      "severity": "stable",
+      "drifted": false
+    },
+    "anti_dsdna": {
+      "kind": "numeric",
+      "psi": 0.0,
+      "ks_statistic": 0.0014178809442628,
+      "ks_p_value": 1.0,
+      "severity": "stable",
+      "drifted": false
+    },
+    "anti_sm": {
+      "kind": "numeric",
+      "psi": 0.0,
+      "ks_statistic": 0.05602188870033778,
+      "ks_p_value": 0.008266295494694724,
+      "severity": "stable",
+      "drifted": false
+    },
+    "c3": {
+      "kind": "numeric",
+      "psi": 0.0064302281504555825,
+      "ks_statistic": 0.025246197945943596,
+      "ks_p_value": 0.38288575261799274,
+      "severity": "stable",
+      "drifted": false
+    },
+    "c4": {
+      "kind": "numeric",
+      "psi": 0.01727505758037302,
+      "ks_statistic": 0.026923022012805504,
+      "ks_p_value": 0.3307953704717637,
+      "severity": "stable",
+      "drifted": false
+    },
+    "gender_male": {
+      "kind": "numeric",
+      "psi": 0.0,
+      "ks_statistic": 0.014637881812319857,
+      "ks_p_value": 0.9007451275047363,
+      "severity": "stable",
+      "drifted": false
+    },
+    "age_group": {
+      "kind": "numeric",
+      "psi": 0.00022076626291426266,
+      "ks_statistic": 0.007773519941456037,
+      "ks_p_value": 0.9999854456083676,
+      "severity": "stable",
+      "drifted": false
+    },
+    "crp_esr_ratio": {
+      "kind": "numeric",
+      "psi": 0.003394999180001789,
+      "ks_statistic": 0.021034478480415876,
+      "ks_p_value": 0.7316537492505123,
+      "severity": "stable",
+      "drifted": false
+    },
+    "inflammation_index": {
+      "kind": "numeric",
+      "psi": 0.005926249537213631,
+      "ks_statistic": 0.018147925089631183,
+      "ks_p_value": 0.8619967891755228,
+      "severity": "stable",
+      "drifted": false
+    },
+    "rf_ccp_ratio": {
+      "kind": "numeric",
+      "psi": 0.01069135706555552,
+      "ks_statistic": 0.0231825784952668,
+      "ks_p_value": 0.663637104044652,
+      "severity": "stable",
+      "drifted": false
+    },
+    "complement_ratio": {
+      "kind": "numeric",
+      "psi": 0.01175381368578803,
+      "ks_statistic": 0.026252373558782915,
+      "ks_p_value": 0.4572523219873806,
+      "severity": "stable",
+      "drifted": false
+    },
+    "autoantibody_burden": {
+      "kind": "numeric",
+      "psi": 0.0013891274591679202,
+      "ks_statistic": 0.013276850728086098,
+      "ks_p_value": 0.9513047340561479,
+      "severity": "stable",
+      "drifted": false
+    },
+    "n_missing": {
+      "kind": "numeric",
+      "psi": 0.0017821665078319978,
+      "ks_statistic": 0.012302943753807584,
+      "ks_p_value": 0.9751871593669791,
+      "severity": "stable",
+      "drifted": false
+    }
+  },
+  "max_psi": 0.01727505758037302,
+  "n_drifted": 0,
+  "drifted_features": [],
+  "overall_status": "stable",
+  "thresholds": {
+    "warning": 0.1,
+    "drift": 0.2
+  }
+}

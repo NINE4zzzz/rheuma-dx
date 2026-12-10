@@ -155,7 +155,7 @@ def _max_gap(values: dict[str, float]) -> float:
     return float(max(vals) - min(vals))
 
 
-def latency_stats(fn: Callable[[], None], n_runs: int = 200, warmup: int = 10) -> dict:
+def latency_stats(fn: Callable[[], object], n_runs: int = 200, warmup: int = 10) -> dict:
     """Measure latency of ``fn`` in milliseconds (p50/p95/p99)."""
     for _ in range(warmup):
         fn()

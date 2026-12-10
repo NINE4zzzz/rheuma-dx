@@ -41,7 +41,7 @@ def test_handle_event_persists_prediction_and_features() -> None:
     engine = MagicMock()
     conn = engine.begin.return_value.__enter__.return_value
     service = MagicMock()
-    service.predict_patient.return_value = {
+    service.predict_feature_vector.return_value = {
         "predicted_class": "control",
         "predicted_disease": "Control",
         "probability": 0.9,

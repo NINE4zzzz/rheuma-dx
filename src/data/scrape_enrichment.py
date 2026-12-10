@@ -13,7 +13,6 @@ from __future__ import annotations
 import hashlib
 import time
 import urllib.robotparser
-from pathlib import Path
 from urllib.parse import urlparse
 from urllib.request import Request, urlopen
 
@@ -29,8 +28,8 @@ SOURCE_URLS = {
     "ANA": "https://en.wikipedia.org/wiki/Antinuclear_antibody",
     "Anti-dsDNA": "https://en.wikipedia.org/wiki/Anti-dsDNA_antibodies",
     "Anti-Sm": "https://en.wikipedia.org/wiki/Anti-Sm_antibody",
-    "Anti-Ro": "https://en.wikipedia.org/wiki/Anti-Ro_antibody",
-    "Anti-La": "https://en.wikipedia.org/wiki/Anti-La_antibody",
+    "Anti-Ro": "https://en.wikipedia.org/wiki/Anti-SSA/Ro_autoantibodies",
+    "Anti-La": "https://en.wikipedia.org/wiki/Sj%C3%B6gren_syndrome_antigen_B",
     "Anti-CCP": "https://en.wikipedia.org/wiki/Anti-citrullinated_protein_antibodies",
     "RF": "https://en.wikipedia.org/wiki/Rheumatoid_factor",
     "HLA-B27": "https://en.wikipedia.org/wiki/HLA-B27",

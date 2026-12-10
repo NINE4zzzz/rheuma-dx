@@ -5,7 +5,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from src.data.preprocessing import CLASS_ORDER, MODEL_FEATURES
+from src.data.preprocessing import MODEL_FEATURES
 from src.models import train_final as tf
 
 

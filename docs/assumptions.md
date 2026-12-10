@@ -47,7 +47,7 @@
 
 | # | Допущение | Причина |
 |---|---|---|
-| A-20 | Web-scraping (`scrape_enrichment.py`) выполняется с уважением `robots.txt`, кэшем и fallback на `data/reference/antibody_associations.csv`. Если сеть/источник недоступны, ETL берёт fallback. | Внешний источник не гарантирован; обязателен офлайн-режим. |
+| A-20 | Web-scraping (`scrape_enrichment.py`) выполняется с уважением `robots.txt`, кэшем и fallback на `data/reference/antibody_associations.csv`. Обогащённый файл (`antibody_associations_enriched.csv`, 12/12 антител) сохранён в репозитории, и ETL в режиме `auto` использует его первым. Если файл/сеть недоступны, ETL берёт fallback. | Внешний источник не гарантирован; обязателен офлайн-режим. |
 | A-21 | Kafka producer отправляет в `lab.results.raw`, consumer читает оттуда же и пишет в `predictions` и feature store. Топик `lab.results.features` создан для будущей промежуточной стадии. | Упрощённая версия, разрешённая заданием. |
 | A-22 | Poison messages после 3 попыток уходят в `lab.results.dlq`, offset коммитится. | Иначе consumer застревает навсегда. Гарантия at-least-once сохраняется для успешных сообщений. |
 

@@ -11,9 +11,6 @@ steps can run without a database.
 """
 from __future__ import annotations
 
-import os
-from pathlib import Path
-
 import pandas as pd
 from dotenv import load_dotenv
 from sqlalchemy import create_engine, text
@@ -22,6 +19,7 @@ from sqlalchemy.engine import Engine
 from src.data.preprocessing import load_raw_excel, normalize_columns
 from src.utils.io import PROCESSED_DIR, RAW_EXCEL
 from src.utils.logging import get_logger
+from src.utils.secrets import secret
 
 logger = get_logger(__name__)
 RAW_TABLE = "raw.patients"
@@ -31,9 +29,7 @@ SNAPSHOT = PROCESSED_DIR / "raw_snapshot.csv"
 def get_engine(database_url: str | None = None) -> Engine:
     """Create a SQLAlchemy engine from ``DATABASE_URL``."""
     load_dotenv()
-    url = database_url or os.getenv(
-        "DATABASE_URL", "postgresql+psycopg2://rheuma:rheuma@localhost:5433/rheuma"
-    )
+    url = database_url or secret("DATABASE_URL") or "postgresql+psycopg2://rheuma:rheuma@localhost:5433/rheuma"
     return create_engine(url, pool_pre_ping=True)
 
 

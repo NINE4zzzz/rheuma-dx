@@ -1,0 +1,496 @@
+{
+  "contracts": {
+    "raw": {
+      "contract": "raw",
+      "rows": 12085,
+      "columns": 15,
+      "status": "PASS",
+      "checks": [
+        {
+          "check": "required_columns",
+          "status": "PASS",
+          "detail": "all present"
+        },
+        {
+          "check": "numeric:age",
+          "status": "PASS",
+          "detail": "non_numeric=0"
+        },
+        {
+          "check": "min:age",
+          "status": "PASS",
+          "detail": "below 18: 0"
+        },
+        {
+          "check": "max:age",
+          "status": "PASS",
+          "detail": "above 100: 0"
+        },
+        {
+          "check": "numeric:esr",
+          "status": "PASS",
+          "detail": "non_numeric=0"
+        },
+        {
+          "check": "min:esr",
+          "status": "PASS",
+          "detail": "below 0: 0"
+        },
+        {
+          "check": "max:esr",
+          "status": "PASS",
+          "detail": "above 150: 0"
+        },
+        {
+          "check": "numeric:crp",
+          "status": "PASS",
+          "detail": "non_numeric=0"
+        },
+        {
+          "check": "min:crp",
+          "status": "PASS",
+          "detail": "below 0: 0"
+        },
+        {
+          "check": "max:crp",
+          "status": "PASS",
+          "detail": "above 400: 0"
+        },
+        {
+          "check": "numeric:rf",
+          "status": "PASS",
+          "detail": "non_numeric=0"
+        },
+        {
+          "check": "min:rf",
+          "status": "PASS",
+          "detail": "below 0: 0"
+        },
+        {
+          "check": "max:rf",
+          "status": "PASS",
+          "detail": "above 1000: 0"
+        },
+        {
+          "check": "numeric:anti_ccp",
+          "status": "PASS",
+          "detail": "non_numeric=0"
+        },
+        {
+          "check": "min:anti_ccp",
+          "status": "PASS",
+          "detail": "below 0: 0"
+        },
+        {
+          "check": "max:anti_ccp",
+          "status": "PASS",
+          "detail": "above 1000: 0"
+        },
+        {
+          "check": "numeric:c3",
+          "status": "PASS",
+          "detail": "non_numeric=0"
+        },
+        {
+          "check": "min:c3",
+          "status": "PASS",
+          "detail": "below 10: 0"
+        },
+        {
+          "check": "max:c3",
+          "status": "PASS",
+          "detail": "above 300: 0"
+        },
+        {
+          "check": "numeric:c4",
+          "status": "PASS",
+          "detail": "non_numeric=0"
+        },
+        {
+          "check": "min:c4",
+          "status": "PASS",
+          "detail": "below 1: 0"
+        },
+        {
+          "check": "max:c4",
+          "status": "PASS",
+          "detail": "above 100: 0"
+        },
+        {
+          "check": "binary_text:anti_ro",
+          "status": "PASS",
+          "detail": "values=['Negative', 'Positive']"
+        },
+        {
+          "check": "binary_text:anti_dsdna",
+          "status": "PASS",
+          "detail": "values=['Negative', 'Positive']"
+        },
+        {
+          "check": "binary_text:anti_la",
+          "status": "PASS",
+          "detail": "values=['Negative', 'Positive']"
+        },
+        {
+          "check": "binary_text:anti_sm",
+          "status": "PASS",
+          "detail": "values=['Negative', 'Positive']"
+        },
+        {
+          "check": "binary_text:hla_b27",
+          "status": "PASS",
+          "detail": "values=['Negative', 'Positive']"
+        },
+        {
+          "check": "binary_text:ana",
+          "status": "PASS",
+          "detail": "values=['Negative', 'Positive']"
+        },
+        {
+          "check": "allowed:gender",
+          "status": "PASS",
+          "detail": "unexpected=[]"
+        },
+        {
+          "check": "null_rate:age",
+          "status": "PASS",
+          "detail": "0.000 <= 0.0"
+        },
+        {
+          "check": "null_rate:gender",
+          "status": "PASS",
+          "detail": "0.000 <= 0.0"
+        },
+        {
+          "check": "null_rate:anti_sm",
+          "status": "PASS",
+          "detail": "0.430 <= 0.6"
+        }
+      ],
+      "failed": []
+    },
+    "cleaned": {
+      "contract": "cleaned",
+      "rows": 12085,
+      "columns": 18,
+      "status": "PASS",
+      "checks": [
+        {
+          "check": "required_columns",
+          "status": "PASS",
+          "detail": "all present"
+        },
+        {
+          "check": "numeric:age",
+          "status": "PASS",
+          "detail": "non_numeric=0"
+        },
+        {
+          "check": "min:age",
+          "status": "PASS",
+          "detail": "below 18: 0"
+        },
+        {
+          "check": "max:age",
+          "status": "PASS",
+          "detail": "above 100: 0"
+        },
+        {
+          "check": "numeric:esr",
+          "status": "PASS",
+          "detail": "non_numeric=0"
+        },
+        {
+          "check": "min:esr",
+          "status": "PASS",
+          "detail": "below 0: 0"
+        },
+        {
+          "check": "max:esr",
+          "status": "PASS",
+          "detail": "above 150: 0"
+        },
+        {
+          "check": "numeric:crp",
+          "status": "PASS",
+          "detail": "non_numeric=0"
+        },
+        {
+          "check": "min:crp",
+          "status": "PASS",
+          "detail": "below 0: 0"
+        },
+        {
+          "check": "max:crp",
+          "status": "PASS",
+          "detail": "above 400: 0"
+        },
+        {
+          "check": "numeric:rf",
+          "status": "PASS",
+          "detail": "non_numeric=0"
+        },
+        {
+          "check": "min:rf",
+          "status": "PASS",
+          "detail": "below 0: 0"
+        },
+        {
+          "check": "max:rf",
+          "status": "PASS",
+          "detail": "above 1000: 0"
+        },
+        {
+          "check": "numeric:anti_ccp",
+          "status": "PASS",
+          "detail": "non_numeric=0"
+        },
+        {
+          "check": "min:anti_ccp",
+          "status": "PASS",
+          "detail": "below 0: 0"
+        },
+        {
+          "check": "max:anti_ccp",
+          "status": "PASS",
+          "detail": "above 1000: 0"
+        },
+        {
+          "check": "numeric:c3",
+          "status": "PASS",
+          "detail": "non_numeric=0"
+        },
+        {
+          "check": "min:c3",
+          "status": "PASS",
+          "detail": "below 10: 0"
+        },
+        {
+          "check": "max:c3",
+          "status": "PASS",
+          "detail": "above 300: 0"
+        },
+        {
+          "check": "numeric:c4",
+          "status": "PASS",
+          "detail": "non_numeric=0"
+        },
+        {
+          "check": "min:c4",
+          "status": "PASS",
+          "detail": "below 1: 0"
+        },
+        {
+          "check": "max:c4",
+          "status": "PASS",
+          "detail": "above 100: 0"
+        },
+        {
+          "check": "binary:anti_ro",
+          "status": "PASS",
+          "detail": "values=[np.float64(0.0), np.float64(1.0)]"
+        },
+        {
+          "check": "binary:anti_dsdna",
+          "status": "PASS",
+          "detail": "values=[np.float64(0.0), np.float64(1.0)]"
+        },
+        {
+          "check": "binary:anti_la",
+          "status": "PASS",
+          "detail": "values=[np.float64(0.0), np.float64(1.0)]"
+        },
+        {
+          "check": "binary:anti_sm",
+          "status": "PASS",
+          "detail": "values=[np.float64(0.0), np.float64(1.0)]"
+        },
+        {
+          "check": "binary:hla_b27",
+          "status": "PASS",
+          "detail": "values=[np.float64(0.0), np.float64(1.0)]"
+        },
+        {
+          "check": "binary:ana",
+          "status": "PASS",
+          "detail": "values=[np.float64(0.0), np.float64(1.0)]"
+        },
+        {
+          "check": "allowed:gender",
+          "status": "PASS",
+          "detail": "unexpected=[]"
+        },
+        {
+          "check": "allowed:disease",
+          "status": "PASS",
+          "detail": "unexpected=[]"
+        },
+        {
+          "check": "null_rate:age",
+          "status": "PASS",
+          "detail": "0.000 <= 0.0"
+        },
+        {
+          "check": "null_rate:gender",
+          "status": "PASS",
+          "detail": "0.000 <= 0.0"
+        },
+        {
+          "check": "null_rate:anti_sm",
+          "status": "PASS",
+          "detail": "0.430 <= 0.6"
+        },
+        {
+          "check": "unique:patient_id",
+          "status": "PASS",
+          "detail": "duplicates=0"
+        }
+      ],
+      "failed": []
+    },
+    "features": {
+      "contract": "features",
+      "rows": 12085,
+      "columns": 26,
+      "status": "PASS",
+      "checks": [
+        {
+          "check": "required_columns",
+          "status": "PASS",
+          "detail": "all present"
+        },
+        {
+          "check": "numeric:age",
+          "status": "PASS",
+          "detail": "non_numeric=0"
+        },
+        {
+          "check": "numeric:esr",
+          "status": "PASS",
+          "detail": "non_numeric=0"
+        },
+        {
+          "check": "numeric:crp",
+          "status": "PASS",
+          "detail": "non_numeric=0"
+        },
+        {
+          "check": "numeric:rf",
+          "status": "PASS",
+          "detail": "non_numeric=0"
+        },
+        {
+          "check": "numeric:anti_ccp",
+          "status": "PASS",
+          "detail": "non_numeric=0"
+        },
+        {
+          "check": "numeric:c3",
+          "status": "PASS",
+          "detail": "non_numeric=0"
+        },
+        {
+          "check": "numeric:c4",
+          "status": "PASS",
+          "detail": "non_numeric=0"
+        },
+        {
+          "check": "numeric:crp_esr_ratio",
+          "status": "PASS",
+          "detail": "non_numeric=0"
+        },
+        {
+          "check": "numeric:inflammation_index",
+          "status": "PASS",
+          "detail": "non_numeric=0"
+        },
+        {
+          "check": "numeric:rf_ccp_ratio",
+          "status": "PASS",
+          "detail": "non_numeric=0"
+        },
+        {
+          "check": "numeric:complement_ratio",
+          "status": "PASS",
+          "detail": "non_numeric=0"
+        },
+        {
+          "check": "numeric:autoantibody_burden",
+          "status": "PASS",
+          "detail": "non_numeric=0"
+        },
+        {
+          "check": "numeric:n_missing",
+          "status": "PASS",
+          "detail": "non_numeric=0"
+        },
+        {
+          "check": "numeric:gender_male",
+          "status": "PASS",
+          "detail": "non_numeric=0"
+        },
+        {
+          "check": "numeric:hla_b27",
+          "status": "PASS",
+          "detail": "non_numeric=0"
+        },
+        {
+          "check": "numeric:ana",
+          "status": "PASS",
+          "detail": "non_numeric=0"
+        },
+        {
+          "check": "numeric:anti_ro",
+          "status": "PASS",
+          "detail": "non_numeric=0"
+        },
+        {
+          "check": "numeric:anti_la",
+          "status": "PASS",
+          "detail": "non_numeric=0"
+        },
+        {
+          "check": "numeric:anti_dsdna",
+          "status": "PASS",
+          "detail": "non_numeric=0"
+        },
+        {
+          "check": "numeric:anti_sm",
+          "status": "PASS",
+          "detail": "non_numeric=0"
+        },
+        {
+          "check": "numeric:age_group",
+          "status": "PASS",
+          "detail": "non_numeric=0"
+        },
+        {
+          "check": "allowed:split",
+          "status": "PASS",
+          "detail": "unexpected=[]"
+        },
+        {
+          "check": "allowed:disease",
+          "status": "PASS",
+          "detail": "unexpected=[]"
+        },
+        {
+          "check": "null_rate:age",
+          "status": "PASS",
+          "detail": "0.000 <= 0.0"
+        },
+        {
+          "check": "null_rate:anti_sm",
+          "status": "PASS",
+          "detail": "0.430 <= 0.6"
+        },
+        {
+          "check": "unique:patient_id",
+          "status": "PASS",
+          "detail": "duplicates=0"
+        }
+      ],
+      "failed": []
+    }
+  }
+}

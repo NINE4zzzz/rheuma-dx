@@ -1,0 +1,78 @@
+{
+  "annotations": { "list": [] },
+  "editable": true,
+  "graphTooltip": 0,
+  "panels": [
+    {
+      "id": 1, "type": "timeseries", "title": "HTTP requests by status",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [{ "refId": "A", "expr": "sum by (status) (rate(rheuma_api_requests_total[5m]))", "legendFormat": "status {{status}}" }]
+    },
+    {
+      "id": 2, "type": "timeseries", "title": "API latency p95",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "unit": "s" }, "overrides": [] },
+      "targets": [{ "refId": "A", "expr": "histogram_quantile(0.95, sum by (le) (rate(rheuma_api_request_latency_seconds_bucket[5m])))", "legendFormat": "p95" }]
+    },
+    {
+      "id": 3, "type": "timeseries", "title": "Predictions by class",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [{ "refId": "A", "expr": "sum by (predicted_class) (rate(rheuma_predictions_total[10m]))", "legendFormat": "{{predicted_class}}" }]
+    },
+    {
+      "id": 4, "type": "timeseries", "title": "Urgent and abstain rates",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        { "refId": "A", "expr": "rate(rheuma_urgent_predictions_total[10m])", "legendFormat": "urgent/s" },
+        { "refId": "B", "expr": "rate(rheuma_abstain_predictions_total[10m])", "legendFormat": "abstain/s" }
+      ]
+    },
+    {
+      "id": 5, "type": "stat", "title": "Average conformal set size",
+      "gridPos": { "h": 7, "w": 8, "x": 0, "y": 16 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [{ "refId": "A", "expr": "sum(rate(rheuma_prediction_set_size_sum[10m])) / clamp_min(sum(rate(rheuma_prediction_set_size_count[10m])), 1e-9)" }]
+    },
+    {
+      "id": 6, "type": "stat", "title": "Average top-1 confidence",
+      "gridPos": { "h": 7, "w": 8, "x": 8, "y": 16 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [{ "refId": "A", "expr": "sum(rate(rheuma_top1_confidence_sum[10m])) / clamp_min(sum(rate(rheuma_top1_confidence_count[10m])), 1e-9)" }]
+    },
+    {
+      "id": 7, "type": "stat", "title": "Max feature PSI (drift)",
+      "gridPos": { "h": 7, "w": 8, "x": 16, "y": 16 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "thresholds": { "mode": "absolute", "steps": [ { "color": "green", "value": null }, { "color": "yellow", "value": 0.1 }, { "color": "red", "value": 0.2 } ] } }, "overrides": [] },
+      "targets": [{ "refId": "A", "expr": "rheuma_drift_max_psi" }]
+    },
+    {
+      "id": 8, "type": "timeseries", "title": "Kafka lag and DLQ depth",
+      "gridPos": { "h": 7, "w": 12, "x": 0, "y": 23 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        { "refId": "A", "expr": "rheuma_kafka_consumer_lag_total", "legendFormat": "lag" },
+        { "refId": "B", "expr": "rheuma_kafka_dlq_depth", "legendFormat": "DLQ" }
+      ]
+    },
+    {
+      "id": 9, "type": "stat", "title": "Model loaded",
+      "gridPos": { "h": 7, "w": 12, "x": 12, "y": 23 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "mappings": [ { "type": "value", "options": { "0": { "text": "no", "color": "red" }, "1": { "text": "yes", "color": "green" } } } ] }, "overrides": [] },
+      "targets": [{ "refId": "A", "expr": "rheuma_model_loaded" }]
+    }
+  ],
+  "schemaVersion": 39,
+  "tags": ["rheuma-dx", "mlops"],
+  "templating": { "list": [] },
+  "time": { "from": "now-6h", "to": "now" },
+  "timezone": "browser",
+  "title": "rheuma-dx · API & Data Quality",
+  "uid": "rheuma-dx",
+  "version": 1
+}

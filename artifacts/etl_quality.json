@@ -12,12 +12,12 @@
     "features": 12085,
     "enriched": 12,
     "fs_current": 12085,
-    "fs_history": 12085
+    "fs_history": 12135
   },
   "split_counts": {
-    "test": 1813,
     "train": 8459,
-    "val": 1813
+    "val": 1813,
+    "test": 1813
   },
   "null_rates": {
     "crp": 0.2,
