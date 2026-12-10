@@ -16,16 +16,16 @@ rheuma-dx — CDSS-прототип для дифференциальной ди
 
 | Слой | Инструменты |
 |---|---|
-| Язык и окружение | Python 3.11, `uv`, venv, `requirements*.txt`, `pyproject.toml` |
+| Язык и окружение | Python 3.11, `uv`, venv, `requirements*.txt`, `uv.lock`, `pyproject.toml` |
 | Данные и EDA | pandas, numpy, openpyxl, scipy, matplotlib, Jupyter Notebook |
 | ML | scikit-learn, XGBoost, LightGBM, Optuna, SHAP, joblib |
 | Хранение | PostgreSQL 16, Redis 7, SQLAlchemy, psycopg2 |
 | Потоковая обработка | Apache Kafka 3.9 (KRaft), kafka-python, Confluent Schema Registry |
 | Serving | FastAPI, Pydantic v2, Uvicorn, Prometheus Client |
 | UI | HTML, CSS, vanilla JavaScript |
-| Мониторинг | Prometheus, Grafana, PSI/KS drift |
+| Мониторинг | Prometheus, Alertmanager, Grafana, PSI/KS drift |
 | Контейнеризация | Docker, Docker Compose |
-| Тесты | pytest, pytest-cov, coverage.py, Playwright (e2e), httpx |
+| Тесты | pytest, pytest-cov, coverage.py, Playwright (e2e), httpx, ruff, mypy, pre-commit, pip-audit |
 | Документация | Markdown, ReportLab (PDF), python-pptx (PPTX) |
 | Версионирование | Git, GitHub (remote ещё не настроен) |
 
@@ -62,9 +62,11 @@ rheuma-dx — CDSS-прототип для дифференциальной ди
 | `joblib` | 1.6.0 | Сериализация модели |
 | `python-dotenv` | 1.2.4 | Загрузка `.env` |
 
-**Dev-зависимости:** `pytest`, `pytest-cov`, `playwright` (Playwright 1.65.3 + Chromium).
+**Dev-зависимости:** `pytest`, `pytest-cov`, `playwright` (1.65.3 + Chromium), `ruff`, `mypy`, `pre-commit`, `pip-audit`.
 
-**Инфраструктурные образы:** `postgres:16-alpine`, `redis:7-alpine`, `apache/kafka:3.9.0`, `confluentinc/cp-schema-registry:7.7.1`, `prom/prometheus:v2.55.1`, `grafana/grafana:11.3.0`.
+**Версионирование данных:** DVC (`dvc init`, `data/processed.dvc`); remote настраивается пользователем.
+
+**Инфраструктурные образы:** `postgres:16-alpine`, `redis:7-alpine`, `apache/kafka:3.9.0`, `confluentinc/cp-schema-registry:7.7.1`, `prom/prometheus:v2.55.1`, `prom/alertmanager:v0.27.0`, `grafana/grafana:11.3.0`.
 
 ---
 
@@ -207,6 +209,7 @@ $env:RUN_INTEGRATION='1'; $env:RUN_E2E='1'
 | `KAFKA_TOPIC_DLQ` | dead-letter | `lab.results.dlq` |
 | `KAFKA_CONSUMER_GROUP` | consumer group | `rheuma-consumer` |
 | `SCHEMA_REGISTRY_URL` | Schema Registry | не задан (локальные схемы) |
+| `API_KEY_FILE` / `DATABASE_URL_FILE` / `REDIS_URL_FILE` | Секреты из файла (Docker/K8s secrets) | не заданы |
 | `API_KEY` | Если задан, требует `X-API-Key` для `/predict`, `/features`, `/model` | не задан (открыто) |
 | `RATE_LIMIT_PER_MINUTE` | Лимит запросов на клиента для защищённых маршрутов | `0` (выключено) |
 | `MODEL_PATH` | путь к модели | `artifacts/model.joblib` |
