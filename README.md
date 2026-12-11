@@ -665,7 +665,7 @@ $env:RUN_INTEGRATION='1'; $env:RUN_E2E='1'
 
 | | |
 |---|---|
-| **Автор / контакты** | <!-- TODO: Задорин Артём, sematemacorporation@gmail.com, NINE4zzzz |
+| **Автор / контакты** | Любящий муж Юли - Задорин Артём, sematemacorporation@gmail.com, @NINE4zzzz |
 
 <div align="center">
 
