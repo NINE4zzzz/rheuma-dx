@@ -187,21 +187,21 @@
 | Kafka | lag/DLQ, round-trip, consumer, schema registry | ✅ registry ids 1/2, схема прочитана |
 | Миграции | apply/status/checksum | ✅ |
 | Docker Compose | `config --quiet` | ✅ exit 0 |
+| GitHub Actions | CI после активации | ✅ run 48712674118: lint, tests, docker build |
 | Зависимости | `uv pip check` | ✅ 122 пакета, конфликтов нет |
 | Отчёт | `docs/report.pdf` | ✅ 9 страниц |
 | Презентация | `docs/presentation.pdf` | ✅ 15 слайдов |
 
 ## 14. Что осталось / ограничения
 
-1. **GitHub:** проект загружен в `NINE4zzzz/rheuma-dx` (271 файл), README сохранён из удалённого репозитория. CI workflow не активирован: OAuth-токен без scope `workflow`; шаблон лежит в `deployment/ci/github-actions-ci.yml`.
+1. **GitHub:** проект загружен в `NINE4zzzz/rheuma-dx`, README сохранён из удалённого репозитория. CI workflow активирован (`.github/workflows/ci.yml`), run 48712674118 прошёл: lint, tests, docker.
 2. Проспективный A/B (shadow с врачами, рандомизация encounter) не проведён: нужны реальные клиницисты и EMR.
 3. Recall АС 0.696 и max EO 0.111/0.120 остаются ограничениями модели; они приняты пользователем как допустимые для узкой ревматологической темы.
 4. `model.joblib` закоммичен и загружен в репозиторий.
 5. `src.monitoring.job` работает как compose-сервис, но не зарегистрирован как системная задача/cron.
 6. Внешняя валидация не выполнена: второго датасета в окружении нет.
-7. CI workflow нужно активировать после выдачи scope `workflow` (или добавить файл через GitHub UI).
-8. TLS/mTLS/OAuth2 не реализованы внутри приложения: поддержаны `*_FILE`-секреты, а терминация TLS предполагается на reverse proxy/платформе.
-9. Клиническая терминология ожидает подписи врача (`docs/clinical_terminology_review.md`).
+7. TLS/mTLS/OAuth2 не реализованы внутри приложения: поддержаны `*_FILE`-секреты, а терминация TLS предполагается на reverse proxy/платформе.
+8. Клиническая терминология ожидает подписи врача (`docs/clinical_terminology_review.md`).
 
 ## 15. Воспроизведение проверок
 
