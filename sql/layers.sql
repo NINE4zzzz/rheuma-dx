@@ -1,6 +1,25 @@
--- Table definitions for the cleaned / features / enriched / predictions layers.
--- The raw layer (raw.patients) is created by src/data/load_raw.py from the
--- published workbook; it keeps the source columns as delivered.
+-- Table definitions for the raw / cleaned / features / enriched / predictions layers.
+-- raw.patients mirrors the published workbook; load_raw.py replaces it with the
+-- actual file contents, while this DDL keeps a fresh database usable in CI.
+
+CREATE TABLE IF NOT EXISTS raw.patients (
+    raw_row_id bigint,
+    age        bigint,
+    gender     text,
+    esr        double precision,
+    crp        double precision,
+    rf         double precision,
+    anti_ccp   double precision,
+    hla_b27    text,
+    ana        text,
+    anti_ro    text,
+    anti_la    text,
+    anti_dsdna text,
+    anti_sm    text,
+    c3         double precision,
+    c4         double precision,
+    disease    text
+);
 
 -- ---------------------------------------------------------------------------
 -- CLEANED
