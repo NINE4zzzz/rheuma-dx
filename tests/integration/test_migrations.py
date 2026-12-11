@@ -18,9 +18,14 @@ def test_migrations_are_applied_and_idempotent(tmp_path) -> None:
     engine = get_engine()
     status = migration_status(engine)
     assert status
-    assert all(entry["status"] == "applied" for entry in status)
-    results = apply_migrations(engine)
-    assert all(entry["status"] == "already_applied" for entry in results)
+    assert {entry["status"] for entry in status} <= {"applied", "pending"}
+
+    first = apply_migrations(engine)
+    assert all(entry["status"] in {"applied", "already_applied"} for entry in first)
+    assert all(entry["status"] == "applied" for entry in migration_status(engine))
+
+    second = apply_migrations(engine)
+    assert all(entry["status"] == "already_applied" for entry in second)
 
 
 def test_checksum_mismatch_is_rejected(tmp_path) -> None:
