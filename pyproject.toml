@@ -46,6 +46,7 @@ dev = [
     "mypy>=1.10",
     "pre-commit>=3.7",
     "pip-audit>=2.7",
+    "tabulate>=0.9",
 ]
 
 [tool.setuptools.packages.find]

@@ -62,7 +62,7 @@ rheuma-dx — CDSS-прототип для дифференциальной ди
 | `joblib` | 1.6.0 | Сериализация модели |
 | `python-dotenv` | 1.2.4 | Загрузка `.env` |
 
-**Dev-зависимости:** `pytest`, `pytest-cov`, `playwright` (1.65.3 + Chromium), `ruff`, `mypy`, `pre-commit`, `pip-audit`.
+**Dev-зависимости:** `pytest`, `pytest-cov`, `playwright` (1.65.3 + Chromium), `ruff`, `mypy`, `pre-commit`, `pip-audit`, `tabulate` (нужен `DataFrame.to_markdown` в скриптах отчётности).
 
 **Версионирование данных:** DVC (`dvc init`, `data/processed.dvc`); remote настраивается пользователем.
 
