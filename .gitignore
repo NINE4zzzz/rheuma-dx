@@ -49,3 +49,6 @@ logs/
 .coverage
 htmlcov/
 backups/
+
+# Monitoring exporter output (regenerated)
+artifacts/monitoring/
